@@ -43,6 +43,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         
         HotKeyManager.shared.setup(store: store)
         
+        CenterDisplayWindow.shared.onLeftClick = { [weak self] in
+            self?.store.toggleVisibility()
+        }
+        CenterDisplayWindow.shared.onRightClick = { [weak self] view in
+            guard let self, let window = view.window else { return }
+            let menu = self.buildMenu()
+            menu.appearance = NSApp.effectiveAppearance
+            let mouseInScreen = NSEvent.mouseLocation
+            let mouseInWindow = window.convertPoint(fromScreen: mouseInScreen)
+            let mouseInView = view.convert(mouseInWindow, from: nil)
+            menu.popUp(positioning: nil, at: NSPoint(x: mouseInView.x, y: view.bounds.height), in: view)
+        }
+        
         store.$currentText
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.updateStatusItemLabel() }
@@ -71,22 +84,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     @objc private func statusItemClicked() {
-        guard let button = statusItem.button else { return }
-        let menu = buildMenu()
+        guard let event = NSApp.currentEvent, let button = statusItem.button else { return }
         
-        // Ensure menu follows system theme, not menu bar's wallpaper-adapted appearance
-        menu.appearance = NSApp.effectiveAppearance
-        
-        if store.displayMode == .center {
-            statusItem.menu = menu
-            button.performClick(nil)
-            statusItem.menu = nil
+        if event.type == .leftMouseUp {
+            store.toggleVisibility()
         } else {
+            let menu = buildMenu()
+            menu.appearance = NSApp.effectiveAppearance
             guard let window = button.window else { return }
             let mouseInScreen = NSEvent.mouseLocation
             let mouseInWindow = window.convertPoint(fromScreen: mouseInScreen)
             let mouseInButton = button.convert(mouseInWindow, from: nil)
-            menu.popUp(positioning: nil, at: NSPoint(x: mouseInButton.x - 8, y: button.bounds.height), in: button) // -8 compensates for menu left padding
+            menu.popUp(positioning: nil, at: NSPoint(x: mouseInButton.x, y: button.bounds.height), in: button)
         }
     }
 

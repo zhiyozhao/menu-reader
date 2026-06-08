@@ -14,6 +14,9 @@ final class CenterDisplayWindow {
     private var currentText: String = ""
     private var menuBarAppearance: NSAppearance?
     
+    var onLeftClick: (() -> Void)?
+    var onRightClick: ((NSView) -> Void)?
+    
     private init() {
         windowWidth = Self.widthForPageSize(UserDefaults.standard.integer(forKey: UserDefaultsKey.pageSize))
         selectedScreenIDs = Set(UserDefaults.standard.stringArray(forKey: UserDefaultsKey.selectedScreenIDs) ?? [])
@@ -92,7 +95,7 @@ final class CenterDisplayWindow {
     }
     
     private func createWindow(for screen: NSScreen, uuid: String) {
-        let panel = NSPanel(
+        let panel = ClickablePanel(
             contentRect: NSRect(x: 0, y: 0, width: windowWidth, height: ReaderConstants.menuBarHeight),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
@@ -103,10 +106,12 @@ final class CenterDisplayWindow {
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = false
-        panel.ignoresMouseEvents = true
+        panel.ignoresMouseEvents = false
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary]
         panel.isMovableByWindowBackground = false
         panel.appearance = menuBarAppearance
+        panel.onLeftClick = { [weak self] in self?.onLeftClick?() }
+        panel.onRightClick = { [weak self] view in self?.onRightClick?(view) }
         
         let hostingView = NSHostingView(rootView: CenterTextView(text: currentText, width: windowWidth))
         panel.contentView = hostingView
@@ -180,6 +185,21 @@ struct CenterTextView: View {
 
 extension Font {
     static let menuBarExtra: Font = .system(size: NSFont.systemFontSize(for: .regular), design: .monospaced)
+}
+
+final class ClickablePanel: NSPanel {
+    var onLeftClick: (() -> Void)?
+    var onRightClick: ((NSView) -> Void)?
+    
+    override func mouseUp(with event: NSEvent) {
+        onLeftClick?()
+    }
+    
+    override func rightMouseUp(with event: NSEvent) {
+        if let contentView {
+            onRightClick?(contentView)
+        }
+    }
 }
 
 extension NSScreen {
