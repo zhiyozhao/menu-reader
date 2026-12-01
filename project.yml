@@ -1,0 +1,46 @@
+name: MenuReader
+
+options:
+  minimumXcodeGenVersion: 2.48.0
+  deploymentTarget:
+    macOS: '13.0'
+  developmentLanguage: zh_CN
+
+packages:
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    exactVersion: 2.4.0
+
+targets:
+  MenuReader:
+    type: application
+    platform: macOS
+    sources:
+      - path: MenuReader
+        excludes:
+          - Info.plist
+          - MenuReader.entitlements
+    dependencies:
+      - package: KeyboardShortcuts
+    settings:
+      base:
+        INFOPLIST_FILE: MenuReader/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: MenuReader/MenuReader.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: com.zhiyozhao.menureader
+        SWIFT_VERSION: '5.9'
+        CODE_SIGNING_ALLOWED: NO
+        ENABLE_HARDENED_RUNTIME: NO
+        ENABLE_APP_SANDBOX: NO
+        OTHER_SWIFT_FLAGS: '$(inherited) -file-prefix-map $(SRCROOT)=. -debug-prefix-map $(SRCROOT)=.'
+      configs:
+        Release:
+          DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+          STRIP_INSTALLED_PRODUCT: YES
+          COPY_PHASE_STRIP: YES
+
+schemes:
+  MenuReader:
+    build:
+      targets:
+        MenuReader: all
