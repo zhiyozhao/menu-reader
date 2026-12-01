@@ -93,6 +93,36 @@ final class ReaderStoreTests: XCTestCase {
         XCTAssertFalse(window.shownTexts.isEmpty)
     }
 
+    func testReadFailureShowsMessageAndCanBeHiddenAndRestored() {
+        enum ExpectedError: Error { case unreadable }
+        let suite = "MenuReaderTests.StoreReadFailure.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let window = WindowControllerSpy()
+        let store = ReaderStore(
+            defaults: defaults,
+            screenProvider: { self.screens },
+            windowController: window,
+            textLoader: { _ in throw ExpectedError.unreadable },
+            libraryLoader: { _ in ReaderLibrary(
+                books: [Book(name: "测试.txt", path: "/tmp/missing-test-only.txt")],
+                currentBookIndex: 0
+            ) }
+        )
+
+        XCTAssertEqual(store.currentBookReadError, ReaderConstants.readErrorMessage)
+        XCTAssertEqual(store.currentText, ReaderConstants.readErrorMessage)
+        XCTAssertTrue(store.hasDisplayableContent)
+        XCTAssertFalse(store.hasPages)
+        XCTAssertEqual(window.shownTexts.last, ReaderConstants.readErrorMessage)
+
+        store.toggleVisibility()
+        XCTAssertTrue(store.isHidden)
+        store.toggleVisibility()
+        XCTAssertFalse(store.isHidden)
+        XCTAssertEqual(window.shownTexts.last, ReaderConstants.readErrorMessage)
+    }
+
     func testNoBookStateDoesNotShowFloatingWindow() {
         let suite = "MenuReaderTests.StoreEmpty.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!

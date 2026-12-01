@@ -149,6 +149,23 @@ final class FloatingInteractionTests: XCTestCase {
             isPrecise: true,
             phase: .began
         )))
+        XCTAssertNil(horizontal.command(for: ScrollSample(
+            verticalDelta: -9,
+            horizontalDelta: -9,
+            timestamp: 0.01,
+            isPrecise: true,
+            phase: .changed
+        )))
+    }
+
+    func testMouseWheelDropsStaleAccumulationAfterIdleGap() {
+        var burst = ScrollTurnLimiter()
+        XCTAssertNil(burst.command(for: ScrollSample(verticalDelta: -4, timestamp: 1, isPrecise: false)))
+        XCTAssertEqual(burst.command(for: ScrollSample(verticalDelta: -4, timestamp: 1.1, isPrecise: false)), .next)
+
+        var stale = ScrollTurnLimiter()
+        XCTAssertNil(stale.command(for: ScrollSample(verticalDelta: -4, timestamp: 1, isPrecise: false)))
+        XCTAssertNil(stale.command(for: ScrollSample(verticalDelta: -4, timestamp: 2, isPrecise: false)))
     }
 
     func testMouseWheelUsesCooldownAndDoesNotRepeatWithin250ms() {

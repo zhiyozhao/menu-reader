@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 @MainActor
 final class ReaderStore: ObservableObject {
     @Published private(set) var currentText = ""
+    @Published private(set) var currentBookReadError: String?
     @Published private(set) var isPlaying = false
     @Published private(set) var currentPage = 0
     @Published private(set) var totalPages = 0
@@ -47,6 +48,7 @@ final class ReaderStore: ObservableObject {
     private var isInitialized = false
 
     var hasPages: Bool { !pages.isEmpty }
+    var hasDisplayableContent: Bool { hasPages || currentBookReadError != nil }
 
     var currentBookName: String {
         guard books.indices.contains(currentBookIndex) else { return "无书籍" }
@@ -183,6 +185,7 @@ final class ReaderStore: ObservableObject {
 
         if books.isEmpty {
             stopPlayback()
+            currentBookReadError = nil
             currentBookIndex = 0
             currentPage = 0
             totalPages = 0
@@ -212,6 +215,7 @@ final class ReaderStore: ObservableObject {
         let wasPlaying = isPlaying
         stopPlayback()
         currentBookIndex = index
+        currentBookReadError = nil
         currentText = "📖 \(books[currentBookIndex].name)"
         syncCenterWindow()
 
@@ -338,7 +342,7 @@ final class ReaderStore: ObservableObject {
     }
 
     func toggleVisibility() {
-        guard hasPages else { return }
+        guard hasDisplayableContent else { return }
         isHidden.toggle()
         if isHidden {
             wasPlayingBeforeHidden = isPlaying
@@ -356,6 +360,7 @@ final class ReaderStore: ObservableObject {
         bookSwitchTask = nil
         guard books.indices.contains(currentBookIndex) else {
             currentText = ""
+            currentBookReadError = nil
             pages = []
             totalPages = 0
             currentPage = 0
@@ -370,13 +375,15 @@ final class ReaderStore: ObservableObject {
             totalPages = pages.count
             books[currentBookIndex].totalPages = totalPages
             currentPage = PageSlicer.pageIndex(forCharacterOffset: books[currentBookIndex].characterOffset, in: pages)
+            currentBookReadError = nil
             if totalPages <= 1 { stopPlayback() }
             updateDisplay()
         } catch {
             pages = []
             totalPages = 0
             currentPage = 0
-            currentText = "❌ 读取失败"
+            currentBookReadError = ReaderConstants.readErrorMessage
+            currentText = ReaderConstants.readErrorMessage
             stopPlayback()
             syncCenterWindow()
         }
@@ -394,7 +401,7 @@ final class ReaderStore: ObservableObject {
     }
 
     private func syncCenterWindow() {
-        if hasPages, !isHidden {
+        if hasDisplayableContent, !isHidden {
             windowController?.show(text: currentText)
         } else {
             windowController?.hide()

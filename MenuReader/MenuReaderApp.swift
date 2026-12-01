@@ -123,7 +123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let button = statusItem.button else { return }
         statusItem.length = NSStatusItem.squareLength
         button.title = ""
-        let hasVisibleReading = store.hasPages && !store.isHidden
+        let hasVisibleReading = store.hasDisplayableContent && !store.isHidden
         let symbol = hasVisibleReading ? "book.fill" : "book"
         let accessibility = store.books.isEmpty ? "MenuReader，尚未添加书籍" : "MenuReader"
         button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: accessibility)
@@ -152,6 +152,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             state: store.menuState,
             books: store.books,
             currentBookIndex: store.currentBookIndex,
+            currentBookReadError: store.currentBookReadError,
             pageSize: store.pageSize,
             pageInterval: store.pageInterval,
             screens: store.availableScreens,

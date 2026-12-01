@@ -28,6 +28,7 @@ final class MenuStructureTests: XCTestCase {
             ),
             books: actualBooks,
             currentBookIndex: actualBooks.isEmpty ? 0 : 0,
+            currentBookReadError: nil,
             pageSize: 20,
             pageInterval: 1.0,
             screens: screens,
@@ -120,6 +121,7 @@ final class MenuStructureTests: XCTestCase {
             state: allSnapshot.state,
             books: allSnapshot.books,
             currentBookIndex: allSnapshot.currentBookIndex,
+            currentBookReadError: allSnapshot.currentBookReadError,
             pageSize: allSnapshot.pageSize,
             pageInterval: allSnapshot.pageInterval,
             screens: allSnapshot.screens,
@@ -132,6 +134,41 @@ final class MenuStructureTests: XCTestCase {
         XCTAssertEqual(allScreens.items.first { $0.title == "所有屏幕" }?.state, .on)
         XCTAssertEqual(allScreens.items.first { $0.title == "主显示器" }?.state, .off)
         XCTAssertEqual(allScreens.items.first { $0.title == "外接显示器" }?.state, .off)
+    }
+
+    func testReadFailureIsVisibleInMenuAndKeepsHideCommandAvailable() {
+        let failedState = MenuState(
+            hasBooks: true,
+            hasPages: false,
+            isHidden: false,
+            isPlaying: false,
+            currentPage: 0,
+            totalPages: 0,
+            bookCount: books.count
+        )
+        let base = snapshot(state: failedState)
+        let failed = MainMenuSnapshot(
+            state: base.state,
+            books: base.books,
+            currentBookIndex: base.currentBookIndex,
+            currentBookReadError: ReaderConstants.readErrorMessage,
+            pageSize: base.pageSize,
+            pageInterval: base.pageInterval,
+            screens: base.screens,
+            selectedScreenIDs: base.selectedScreenIDs,
+            launchAtLogin: base.launchAtLogin,
+            shortcuts: base.shortcuts
+        )
+        let menu = MainMenuBuilder().buildMenu(snapshot: failed)
+        XCTAssertTrue(menu.items[0].isEnabled)
+        XCTAssertFalse(menu.items[1].isEnabled)
+        XCTAssertFalse(menu.items[2].isEnabled)
+        XCTAssertFalse(menu.items[3].isEnabled)
+        let failedBook = menu.items.first { $0.title == "书库" }!.submenu!.items[0]
+        XCTAssertEqual(failedBook.title, "⚠️ \(books[0].name)")
+        XCTAssertEqual(failedBook.toolTip, ReaderConstants.readErrorMessage)
+        XCTAssertEqual(failedBook.state, .on)
+        XCTAssertFalse(failedBook.isEnabled)
     }
 
     func testPageBoundaryAndSinglePageRulesDisableCommands() {

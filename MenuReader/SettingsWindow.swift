@@ -142,6 +142,11 @@ struct LibrarySettingsView: View {
                                             Text("第 \(book.currentPage + 1) / \(max(book.totalPages, 1)) 页")
                                                 .font(.caption)
                                                 .foregroundStyle(.secondary)
+                                            if index == store.currentBookIndex, let error = store.currentBookReadError {
+                                                Text(error)
+                                                    .font(.caption)
+                                                    .foregroundStyle(.orange)
+                                            }
                                         }
                                         Spacer()
                                     }

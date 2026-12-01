@@ -186,12 +186,14 @@ struct ScrollTurnLimiter {
     private var trackpadDistance = 0.0
     private var wheelDistance = 0.0
     private var didTurnInTrackpadGesture = false
+    private var lastWheelEventTimestamp: TimeInterval?
     private var lastWheelTurnTimestamp: TimeInterval?
 
     mutating func reset() {
         trackpadDistance = 0
         wheelDistance = 0
         didTurnInTrackpadGesture = false
+        lastWheelEventTimestamp = nil
         lastWheelTurnTimestamp = nil
     }
 
@@ -208,7 +210,7 @@ struct ScrollTurnLimiter {
             }
         }
         guard abs(sample.verticalDelta) > 0 else { return nil }
-        guard abs(sample.verticalDelta) >= abs(sample.horizontalDelta) else { return nil }
+        guard abs(sample.verticalDelta) > abs(sample.horizontalDelta) else { return nil }
         return sample.isPrecise ? trackpadCommand(for: sample) : wheelCommand(for: sample)
     }
 
@@ -227,12 +229,17 @@ struct ScrollTurnLimiter {
     }
 
     private mutating func wheelCommand(for sample: ScrollSample) -> PageTurnDirection? {
-        if let last = lastWheelTurnTimestamp {
-            guard sample.timestamp - last >= Self.wheelCooldown else { return nil }
-            if sample.timestamp - last >= Self.wheelCooldown {
-                wheelDistance = 0
-            }
+        if let lastTurn = lastWheelTurnTimestamp,
+           sample.timestamp - lastTurn < Self.wheelCooldown {
+            return nil
         }
+        // Small wheel deltas may accumulate within one burst, but an idle gap
+        // starts fresh instead of turning on a later, unrelated notch.
+        if let lastEvent = lastWheelEventTimestamp,
+           sample.timestamp - lastEvent > Self.wheelCooldown {
+            wheelDistance = 0
+        }
+        lastWheelEventTimestamp = sample.timestamp
 
         wheelDistance += sample.verticalDelta
         guard abs(wheelDistance) >= Self.distanceThreshold else { return nil }

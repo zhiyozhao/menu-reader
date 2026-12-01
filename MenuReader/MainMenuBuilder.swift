@@ -40,6 +40,7 @@ struct MainMenuSnapshot {
     let state: MenuState
     let books: [Book]
     let currentBookIndex: Int
+    let currentBookReadError: String?
     let pageSize: Int
     let pageInterval: TimeInterval
     let screens: [DisplayScreen]
@@ -83,7 +84,7 @@ final class MainMenuBuilder: NSObject {
             title: snapshot.state.visibilityTitle,
             action: #selector(toggleVisibility),
             shortcut: snapshot.shortcuts[.visibility],
-            enabled: snapshot.state.canToggleVisibility
+            enabled: snapshot.state.canToggleVisibility || snapshot.currentBookReadError != nil
         ))
         menu.addItem(commandItem(
             title: snapshot.state.playbackTitle,
@@ -165,9 +166,13 @@ final class MainMenuBuilder: NSObject {
             submenu.addItem(emptyItem)
         } else {
             for (index, book) in snapshot.books.enumerated() {
-                let bookItem = commandItem(title: book.name, action: #selector(selectBook(_:)))
+                let isCurrent = snapshot.currentBookIndex == index
+                let readError = isCurrent ? snapshot.currentBookReadError : nil
+                let title = readError == nil ? book.name : "⚠️ \(book.name)"
+                let bookItem = commandItem(title: title, action: #selector(selectBook(_:)))
                 bookItem.tag = index
-                bookItem.state = snapshot.currentBookIndex == index ? .on : .off
+                bookItem.state = isCurrent ? .on : .off
+                bookItem.toolTip = readError
                 bookItem.isEnabled = snapshot.state.canSelectBook
                 submenu.addItem(bookItem)
             }

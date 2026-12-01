@@ -40,6 +40,11 @@ final class ScreenshotTests: XCTestCase {
             size: CGSize(width: 420, height: 130),
             to: output.appendingPathComponent("05-reader-hover@2x.png")
         )
+        try render(
+            floatingPreview(text: ReaderConstants.readErrorMessage, width: floatingWidth, hovering: false),
+            size: CGSize(width: 420, height: 130),
+            to: output.appendingPathComponent("06-read-error@2x.png")
+        )
     }
 
     private func makeScreenshotStore() -> ReaderStore {
@@ -134,6 +139,7 @@ private extension MainMenuSnapshot {
             ),
             books: books,
             currentBookIndex: 0,
+            currentBookReadError: nil,
             pageSize: 20,
             pageInterval: 1.0,
             screens: [

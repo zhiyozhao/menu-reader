@@ -17,5 +17,6 @@ enum ReaderConstants {
     static let persistDebounceDelay: UInt64 = 2_000_000_000
     static let windowPadding: CGFloat = 8.0
     static let defaultPageSize = 20
+    static let readErrorMessage = "读不到这本书，已移动或删除？"
     static let breakSearchRange = 6
 }
