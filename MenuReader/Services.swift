@@ -3,9 +3,9 @@ import Foundation
 enum ReaderStorage {
     private static let libraryKey = UserDefaultsKey.library
 
-    static func loadLibrary() -> ReaderLibrary {
+    static func loadLibrary(defaults: UserDefaults = .standard) -> ReaderLibrary {
         guard
-            let data = UserDefaults.standard.data(forKey: libraryKey),
+            let data = defaults.data(forKey: libraryKey),
             let library = try? JSONDecoder().decode(ReaderLibrary.self, from: data)
         else {
             return ReaderLibrary(books: [], currentBookIndex: 0)
@@ -16,10 +16,10 @@ enum ReaderStorage {
         return ReaderLibrary(books: existingBooks, currentBookIndex: boundedIndex)
     }
 
-    static func saveLibrary(_ library: ReaderLibrary) {
+    static func saveLibrary(_ library: ReaderLibrary, defaults: UserDefaults = .standard) {
         do {
             let data = try JSONEncoder().encode(library)
-            UserDefaults.standard.set(data, forKey: libraryKey)
+            defaults.set(data, forKey: libraryKey)
         } catch {
             print("[MenuReader] Failed to save library: \(error.localizedDescription)")
         }
@@ -57,7 +57,7 @@ enum ReaderTextPipeline {
         return paragraphs.joined(separator: "\n")
     }
 
-    static func menuBarLine(_ content: String) -> String {
+    static func displayLine(_ content: String) -> String {
         content
             .replacingOccurrences(of: "\n", with: " ")
             .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)

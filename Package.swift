@@ -18,6 +18,11 @@ let package = Package(
                 "Info.plist",
                 "MenuReader.entitlements"
             ]
+        ),
+        .testTarget(
+            name: "MenuReaderTests",
+            dependencies: ["MenuReader"],
+            path: "Tests/MenuReaderTests"
         )
     ]
 )
