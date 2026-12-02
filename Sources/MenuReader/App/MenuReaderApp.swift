@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var statusItem: NSStatusItem!
   private var store: ReaderStore!
   private var menuBuilder: MainMenuBuilder!
+  private var statusMenuController: StatusMenuController!
   private let settingsController = SettingsWindowController()
   private var cancellables = Set<AnyCancellable>()
   private var appearanceObservation: NSKeyValueObservation?
@@ -59,11 +60,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       ))
 
     statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    if let button = statusItem.button {
-      button.action = #selector(statusItemClicked)
-      button.target = self
-      button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-    }
+    statusMenuController = StatusMenuController(
+      builder: menuBuilder,
+      snapshot: { [weak self] in self!.currentMenuSnapshot() }
+    )
+    statusItem.menu = statusMenuController.menu
 
     HotKeyManager.shared.setup(store: store)
     CenterDisplayWindow.shared.onHide = { [weak self] in self?.store.toggleVisibility() }
@@ -111,18 +112,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self?.store.refreshScreens()
       }
     }
-  }
-
-  @objc private func statusItemClicked() {
-    // Both buttons open the same complete command index; neither toggles reading.
-    guard let button = statusItem.button, let window = button.window else { return }
-    let menu = buildMenu()
-    menu.appearance = NSApp.effectiveAppearance
-    let mouseInScreen = NSEvent.mouseLocation
-    let mouseInWindow = window.convertPoint(fromScreen: mouseInScreen)
-    let mouseInButton = button.convert(mouseInWindow, from: nil)
-    menu.popUp(
-      positioning: nil, at: NSPoint(x: mouseInButton.x, y: button.bounds.height), in: button)
   }
 
   private func updateStatusItemIcon() {
