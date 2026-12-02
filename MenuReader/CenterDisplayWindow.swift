@@ -23,6 +23,7 @@ final class CenterDisplayWindow: ReaderWindowControlling {
     private var currentText = ""
     private var isVisible = false
     private var menuBarAppearance: NSAppearance?
+    private var menuBarTextColor = NSColor.labelColor
 
     var onHide: (() -> Void)?
     var onRightClick: ((NSView) -> Void)?
@@ -47,7 +48,7 @@ final class CenterDisplayWindow: ReaderWindowControlling {
             if windows[uuid] == nil {
                 createWindow(for: screen, uuid: uuid)
             }
-            hostingViews[uuid]?.rootView = CenterTextView(text: text, width: windowWidth)
+            hostingViews[uuid]?.rootView = makeTextView()
             windows[uuid]?.orderFrontRegardless()
         }
 
@@ -72,10 +73,10 @@ final class CenterDisplayWindow: ReaderWindowControlling {
     func updateWidth(forPageSize pageSize: Int) {
         windowWidth = Self.widthForPageSize(pageSize)
         for (uuid, hostingView) in hostingViews {
-            hostingView.rootView = CenterTextView(text: currentText, width: windowWidth)
+            hostingView.rootView = makeTextView()
             guard let window = windows[uuid] else { continue }
             window.setFrame(
-                NSRect(origin: window.frame.origin, size: NSSize(width: windowWidth, height: ReaderConstants.floatingWindowHeight)),
+                NSRect(origin: window.frame.origin, size: NSSize(width: windowWidth, height: ReaderConstants.menuBarHeight)),
                 display: true
             )
         }
@@ -90,9 +91,19 @@ final class CenterDisplayWindow: ReaderWindowControlling {
 
     func updateMenuBarAppearance(_ appearance: NSAppearance?) {
         menuBarAppearance = appearance
-        for panel in windows.values {
+        menuBarTextColor = MenuBarTextAppearance.textColor(for: appearance)
+        for (uuid, panel) in windows {
             panel.appearance = appearance
+            hostingViews[uuid]?.rootView = makeTextView()
         }
+    }
+
+    private func makeTextView() -> CenterTextView {
+        CenterTextView(
+            text: currentText,
+            width: windowWidth,
+            foregroundColor: Color(menuBarTextColor)
+        )
     }
 
     private func targetScreens() -> [NSScreen] {
@@ -106,7 +117,7 @@ final class CenterDisplayWindow: ReaderWindowControlling {
 
     private func createWindow(for screen: NSScreen, uuid: String) {
         let panel = ClickablePanel(
-            contentRect: NSRect(x: 0, y: 0, width: windowWidth, height: ReaderConstants.floatingWindowHeight),
+            contentRect: NSRect(x: 0, y: 0, width: windowWidth, height: ReaderConstants.menuBarHeight),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -116,7 +127,6 @@ final class CenterDisplayWindow: ReaderWindowControlling {
         panel.isOpaque = false
         panel.hasShadow = false
         panel.ignoresMouseEvents = false
-        panel.acceptsMouseMovedEvents = true
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary]
         panel.isMovableByWindowBackground = false
         panel.appearance = menuBarAppearance
@@ -124,7 +134,7 @@ final class CenterDisplayWindow: ReaderWindowControlling {
         panel.onRightClick = { [weak self] view in self?.onRightClick?(view) }
         panel.onPageTurn = { [weak self] direction in self?.onPageTurn?(direction) }
 
-        let hostingView = NSHostingView(rootView: CenterTextView(text: currentText, width: windowWidth))
+        let hostingView = NSHostingView(rootView: makeTextView())
         panel.contentView = hostingView
         windows[uuid] = panel
         hostingViews[uuid] = hostingView
@@ -132,13 +142,13 @@ final class CenterDisplayWindow: ReaderWindowControlling {
     }
 
     private func positionWindow(_ window: NSPanel, on screen: NSScreen) {
-        let safeAreaTop = screen.frame.maxY - screen.safeAreaInsets.top
-        let unobscuredTop = min(screen.visibleFrame.maxY, safeAreaTop)
-        let top = unobscuredTop - ReaderConstants.floatingTopSafeAreaSpacing
-        let x = screen.frame.midX - windowWidth / 2
-        let y = top - ReaderConstants.floatingWindowHeight
         window.setFrame(
-            NSRect(x: x, y: y, width: windowWidth, height: ReaderConstants.floatingWindowHeight),
+            MenuBarTextLayout.frame(
+                screenFrame: screen.frame,
+                safeAreaTop: screen.safeAreaInsets.top,
+                width: windowWidth,
+                menuBarHeight: ReaderConstants.menuBarHeight
+            ),
             display: true
         )
     }
@@ -177,50 +187,30 @@ final class CenterDisplayWindow: ReaderWindowControlling {
 struct CenterTextView: View {
     let text: String
     let width: CGFloat
-    @State private var isHoveringHideZone: Bool
-
-    init(text: String, width: CGFloat, initiallyHoveringHideZone: Bool = false) {
-        self.text = text
-        self.width = width
-        _isHoveringHideZone = State(initialValue: initiallyHoveringHideZone)
-    }
+    var foregroundColor: Color = .primary
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 5) {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 10, weight: .semibold))
-                if isHoveringHideZone {
-                    Text("点击隐藏")
-                        .font(.system(size: 11))
-                }
-            }
-            .foregroundStyle(isHoveringHideZone ? Color.primary : Color.secondary)
-            .frame(width: width, height: FloatingHideZone.height)
-            .background(isHoveringHideZone ? Color.primary.opacity(0.09) : Color.clear)
-            .contentShape(Rectangle())
-            .onHover { isHoveringHideZone = $0 }
-            .help("点击隐藏")
-
-            Text(text)
-                .font(.readerFloating)
-                .foregroundColor(.primary)
-                .lineLimit(1)
-                .frame(width: width, height: ReaderConstants.floatingTextHeight)
-        }
-        .frame(width: width, height: ReaderConstants.floatingWindowHeight)
-        .background(.regularMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
-        }
-        .shadow(color: .black.opacity(0.16), radius: 8, y: 2)
+        Text(text)
+            .font(.menuBarExtra)
+            .foregroundColor(foregroundColor)
+            .lineLimit(1)
+            .frame(width: width, height: ReaderConstants.menuBarHeight)
     }
 }
 
 extension Font {
-    static let readerFloating = Font.system(size: NSFont.systemFontSize(for: .regular), design: .monospaced)
+    static let menuBarExtra = Font.system(size: NSFont.systemFontSize(for: .regular), design: .monospaced)
+}
+
+enum MenuBarTextAppearance {
+    static func isDark(_ appearance: NSAppearance?) -> Bool {
+        appearance?.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+    }
+
+    static func textColor(for appearance: NSAppearance?) -> NSColor {
+        guard let appearance else { return .labelColor }
+        return isDark(appearance) ? .white : .black
+    }
 }
 
 final class ClickablePanel: NSPanel {
@@ -232,7 +222,7 @@ final class ClickablePanel: NSPanel {
     override func mouseUp(with event: NSEvent) {
         guard let contentView else { return }
         let point = contentView.convert(event.locationInWindow, from: nil)
-        if FloatingHideZone.contains(point, in: contentView.bounds) {
+        if MenuBarTextHitZone.contains(point, in: contentView.bounds) {
             onHide?()
         }
     }

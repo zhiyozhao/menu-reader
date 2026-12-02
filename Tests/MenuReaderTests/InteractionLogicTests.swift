@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import XCTest
 @testable import MenuReader
@@ -73,14 +74,14 @@ final class PageNavigationTests: XCTestCase {
 }
 
 final class FloatingInteractionTests: XCTestCase {
-    private let bounds = CGRect(x: 0, y: 0, width: 300, height: 56)
+    private let bounds = CGRect(x: 0, y: 0, width: 300, height: 22)
 
-    func testOnlyTop24PointsHitHideZone() {
-        XCTAssertTrue(FloatingHideZone.contains(CGPoint(x: 0, y: 32), in: bounds))
-        XCTAssertTrue(FloatingHideZone.contains(CGPoint(x: 299, y: 55), in: bounds))
-        XCTAssertFalse(FloatingHideZone.contains(CGPoint(x: 150, y: 31.9), in: bounds))
-        XCTAssertFalse(FloatingHideZone.contains(CGPoint(x: 150, y: 0), in: bounds))
-        XCTAssertFalse(FloatingHideZone.contains(CGPoint(x: 301, y: 50), in: bounds))
+    func testEntireMenuBarTextLineIsClickable() {
+        XCTAssertTrue(MenuBarTextHitZone.contains(CGPoint(x: 0, y: 0), in: bounds))
+        XCTAssertTrue(MenuBarTextHitZone.contains(CGPoint(x: 150, y: 11), in: bounds))
+        XCTAssertTrue(MenuBarTextHitZone.contains(CGPoint(x: 299, y: 21), in: bounds))
+        XCTAssertFalse(MenuBarTextHitZone.contains(CGPoint(x: 301, y: 11), in: bounds))
+        XCTAssertFalse(MenuBarTextHitZone.contains(CGPoint(x: 150, y: -1), in: bounds))
     }
 
     func testTrackpadGestureAndMomentumTurnAtMostOnce() {
@@ -190,6 +191,70 @@ final class FloatingInteractionTests: XCTestCase {
             timestamp: 1.25,
             isPrecise: false
         )), .next)
+    }
+}
+
+@MainActor
+final class MenuBarLayoutTests: XCTestCase {
+    func testNonNotchedScreenCentersSingleLineAtTopMenuBarRow() {
+        let screen = CGRect(x: 0, y: 0, width: 1920, height: 1080)
+        let frame = MenuBarTextLayout.frame(
+            screenFrame: screen,
+            safeAreaTop: 0,
+            width: 268,
+            menuBarHeight: ReaderConstants.menuBarHeight
+        )
+        XCTAssertEqual(frame.midX, 960)
+        XCTAssertEqual(frame.maxY, 1080)
+        XCTAssertEqual(frame.height, 22)
+        XCTAssertEqual(frame.height, NSStatusBar.system.thickness)
+    }
+
+    func testNotchedScreenPlacesWholeLineImmediatelyBelowSafeArea() {
+        let screen = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let frame = MenuBarTextLayout.frame(
+            screenFrame: screen,
+            safeAreaTop: 32,
+            width: 268,
+            menuBarHeight: ReaderConstants.menuBarHeight
+        )
+        XCTAssertEqual(frame.midX, 756)
+        XCTAssertEqual(frame.maxY, screen.maxY - 32)
+        XCTAssertEqual(frame.minY, screen.maxY - 32 - ReaderConstants.menuBarHeight)
+    }
+
+    func testMultipleScreensUseTheirOwnOriginsAndNotchInsets() {
+        let external = CGRect(x: 1920, y: 0, width: 1920, height: 1080)
+        let externalFrame = MenuBarTextLayout.frame(
+            screenFrame: external,
+            safeAreaTop: 0,
+            width: 268,
+            menuBarHeight: ReaderConstants.menuBarHeight
+        )
+        XCTAssertEqual(externalFrame.midX, external.midX)
+        XCTAssertEqual(externalFrame.maxY, external.maxY)
+
+        let internalNotched = CGRect(x: -1512, y: 0, width: 1512, height: 982)
+        let internalFrame = MenuBarTextLayout.frame(
+            screenFrame: internalNotched,
+            safeAreaTop: 32,
+            width: 268,
+            menuBarHeight: ReaderConstants.menuBarHeight
+        )
+        XCTAssertEqual(internalFrame.midX, internalNotched.midX)
+        XCTAssertEqual(internalFrame.maxY, internalNotched.maxY - 32)
+    }
+
+    func testMenuBarTextAppearanceFollowsLightAndDark() {
+        let aqua = NSAppearance(named: .aqua)
+        let dark = NSAppearance(named: .darkAqua)
+        let vibrantDark = NSAppearance(named: .vibrantDark)
+        XCTAssertFalse(MenuBarTextAppearance.isDark(aqua))
+        XCTAssertTrue(MenuBarTextAppearance.isDark(dark))
+        XCTAssertTrue(MenuBarTextAppearance.isDark(vibrantDark))
+        XCTAssertEqual(MenuBarTextAppearance.textColor(for: aqua), .black)
+        XCTAssertEqual(MenuBarTextAppearance.textColor(for: dark), .white)
+        XCTAssertEqual(MenuBarTextAppearance.textColor(for: nil), .labelColor)
     }
 }
 

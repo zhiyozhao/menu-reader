@@ -10,9 +10,7 @@ enum UserDefaultsKey {
 }
 
 enum ReaderConstants {
-    static let floatingTextHeight: CGFloat = 32
-    static let floatingWindowHeight: CGFloat = FloatingHideZone.height + floatingTextHeight
-    static let floatingTopSafeAreaSpacing: CGFloat = 8
+    static let menuBarHeight: CGFloat = 22
     static let bookSwitchDelay: UInt64 = 1_500_000_000
     static let persistDebounceDelay: UInt64 = 2_000_000_000
     static let windowPadding: CGFloat = 8.0

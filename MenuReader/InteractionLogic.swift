@@ -136,13 +136,27 @@ struct MenuState: Equatable {
     var canSwitchBook: Bool { canInteractWithVisibleReading && bookCount > 1 }
 }
 
-struct FloatingHideZone {
-    static let height: CGFloat = 24
-
-    /// Uses AppKit's bottom-left view coordinates.
+struct MenuBarTextHitZone {
+    /// The entire single menu-bar-height line hides reading on left click.
     static func contains(_ point: CGPoint, in bounds: CGRect) -> Bool {
-        guard bounds.contains(point) else { return false }
-        return point.y >= bounds.maxY - height
+        bounds.contains(point)
+    }
+}
+
+struct MenuBarTextLayout {
+    static func frame(
+        screenFrame: CGRect,
+        safeAreaTop: CGFloat,
+        width: CGFloat,
+        menuBarHeight: CGFloat
+    ) -> CGRect {
+        let x = screenFrame.midX - width / 2
+        // A notch occupies the center itself. Place the line immediately below
+        // its safe area; other screens use the actual top menu-bar row.
+        let y = safeAreaTop > 0
+            ? screenFrame.maxY - safeAreaTop - menuBarHeight
+            : screenFrame.maxY - menuBarHeight
+        return CGRect(x: x, y: y, width: width, height: menuBarHeight)
     }
 }
 
