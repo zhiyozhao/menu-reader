@@ -1,70 +1,43 @@
-<p align="center"><img src="docs/assets/icon.png" width="96" height="96" alt="MenuReader icon"></p>
-<h1 align="center">MenuReader</h1>
-<p align="center">A quiet place to read in the macOS menu bar.</p>
-<p align="center">English · <a href="README.zh-CN.md">简体中文</a></p>
-<p align="center"><img src="docs/assets/menu-bar-center@2x.png" width="720" alt="A page of synthetic text centered in the macOS menu bar"></p>
+<h1 align="center"><img src="docs/assets/icon.png" width="96" height="96" alt="MenuReader"></h1>
 
-MenuReader shows one page at a time in the menu bar. Read a TXT novel without opening another window; use the book icon when you need a command.
+<p align="center">在菜单栏里，慢慢读小说。</p>
+<p align="center">中文 · <a href="README.en.md">English</a></p>
+<p align="center"><img src="docs/assets/menu-bar-center@2x.png" width="720" alt="菜单栏正中显示一行虚构正文"></p>
 
-## Install
+MenuReader 把 TXT 小说放在菜单栏正中，一行一页地读。左键点正文隐藏，右键打开菜单，滚轮翻页。
 
-MenuReader requires macOS 13 or later and supports Apple silicon and Intel Macs.
+## 安装
 
-### Homebrew
+需要 macOS 13 或更高版本，支持 Apple 芯片和 Intel。
 
 ```sh
 brew install --cask zhiyozhao/tap/menureader
 ```
 
-Open MenuReader from Applications. Its book icon appears in the menu bar.
+也可以从 [Releases](https://github.com/zhiyozhao/menu-reader/releases/latest) 下载 DMG，
+把 MenuReader 拖进「应用程序」。这是 DEV X 签名、未经 Apple 公证的版本；如果首次打开被拦住，
+请在尝试打开后前往「系统设置 → 隐私与安全性」，选择「仍要打开」。
 
-### Download the DMG
+## 开始读
 
-1. Download [MenuReader-1.0.dmg](https://github.com/zhiyozhao/menu-reader/releases/download/v1.0/MenuReader-1.0.dmg).
-2. Open the DMG and drag MenuReader into Applications.
-3. Open it from Applications. This build is signed with DEV X and is not notarized. If macOS blocks the first launch, try opening it once, then choose **System Settings → Privacy & Security → Open Anyway**. You can also Control-click the app and choose **Open**.
+从菜单栏图标进入「书库 → 添加…」，选中 TXT 就能开始。中文和英文小说都可以。
+自动翻页到末页会停下；手动翻页时，自动翻页会暂停。
 
-## Start reading
+## 快捷键
 
-1. Click the book icon and choose **Library → Add…**.
-2. Select one or more TXT files. Duplicate paths are ignored.
-3. The first book opens at page one. A filled book icon means the reader is visible; an outlined icon means it is hidden or empty.
-
-English and Chinese text are supported. Files are read as UTF-8 with a GB18030 fallback. The UI follows the system language; Traditional Chinese locales such as `zh-TW` and `zh-HK` also fall back to Simplified Chinese, while an explicit `zh-Hant` preference falls back to English.
-
-## Everyday controls
-
-- **Left-click the page line** to hide it.
-- **Right-click the page line** for the menu.
-- **Scroll down/up** for the next/previous page. One trackpad gesture, including momentum, turns at most one page; a traditional mouse wheel has a 250 ms cooldown.
-- Pages do not wrap. Manual paging pauses automatic paging, and automatic paging stops at the last page. Previous and next books still wrap.
-
-The menu includes hide/show, automatic paging, library, page size, page interval, screen selection, Open at Login, Settings, and Quit. On multiple displays, the menu and settings show a checkmark for every screen where the page is visible. Selecting every screen returns to All Displays.
-
-## Global shortcuts
-
-| Command | Default |
+| 功能 | 默认快捷键 |
 | --- | --- |
-| Hide / Show | `⌃⌥O` |
-| Auto-Page | `⌃⌥P` |
-| Previous page | `⌃⌥H` |
-| Next page | `⌃⌥L` |
-| Previous book | `⌃⌥K` |
-| Next book | `⌃⌥J` |
+| 隐藏 / 显示 | `⌃⌥O` |
+| 自动翻页 | `⌃⌥P` |
+| 上一页 | `⌃⌥H` |
+| 下一页 | `⌃⌥L` |
+| 上一本 | `⌃⌥K` |
+| 下一本 | `⌃⌥J` |
 
-Change them in **Settings**. Settings uses `⌘,`, and Quit uses `⌘Q`.
+可以在「设置」中重新录制。
 
-## Library and settings
+## 多屏
 
-The settings window has **Settings** and **Library**:
+在「屏幕」里勾选要显示正文的屏幕，「所有屏幕」就是全部。删除书籍不会删除文件。
 
-- **Settings**: Open at Login, Page Size, Page Interval, screens, and all six shortcut recorders.
-- **Library**: current page/total pages, switching, adding, and deleting. Deleting removes only the library entry, never the TXT file.
-
-If a file cannot be read, the page line explains the problem and the current book shows a warning. Open **Library → Manage…** to remove a missing book.
-
-On displays without a notch, text is centered in the top menu-bar row. On notched displays, it sits immediately below the camera safe area so it is not obscured.
-
-## License
-
-MIT License. Documentation icon and preview are code-rendered; the sample text is synthetic.
+[开发](docs/DEVELOPMENT.md) · MIT © zhiyozhao。演示图由代码绘制，文字均为虚构示例。
