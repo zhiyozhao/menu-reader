@@ -256,7 +256,12 @@ final class MainMenuBuilder: NSObject {
     for screen in snapshot.screens {
       let screenItem = commandItem(title: screen.name, action: #selector(toggleScreen(_:)))
       screenItem.representedObject = screen.id
-      screenItem.state = !isAll && snapshot.selectedScreenIDs.contains(screen.id) ? .on : .off
+      screenItem.state =
+        ScreenSelectionLogic.isScreenSelected(
+          screen.id,
+          stored: snapshot.selectedScreenIDs,
+          screens: snapshot.screens
+        ) ? .on : .off
       submenu.addItem(screenItem)
     }
     item.submenu = submenu

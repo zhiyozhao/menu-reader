@@ -71,18 +71,18 @@ final class ReaderStoreTests: XCTestCase {
 
     XCTAssertEqual(store.selectedScreenIDs, ["main"])
     store.toggleScreen("external")
-    XCTAssertEqual(store.selectedScreenIDs, ["main", "external"])
-    XCTAssertEqual(
-      Set(defaults.stringArray(forKey: UserDefaultsKey.selectedScreenIDs) ?? []),
-      ["main", "external"])
-
-    store.selectAllScreens()
+    XCTAssertEqual(store.selectedScreenIDs, [ScreenSelectionLogic.allScreensID])
     XCTAssertEqual(
       defaults.stringArray(forKey: UserDefaultsKey.selectedScreenIDs),
       [ScreenSelectionLogic.allScreensID])
+
     store.toggleScreen("main")
     XCTAssertEqual(store.selectedScreenIDs, ["external"])
     store.toggleScreen("external")
+    XCTAssertEqual(store.selectedScreenIDs, ["external"])
+    store.toggleScreen("main")
+    XCTAssertEqual(store.selectedScreenIDs, [ScreenSelectionLogic.allScreensID])
+    store.toggleScreen("main")
     XCTAssertEqual(store.selectedScreenIDs, ["external"])
     XCTAssertEqual(window.selectedScreenIDs, ["external"])
   }

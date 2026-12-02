@@ -309,6 +309,41 @@ final class ScreenSelectionTests: XCTestCase {
     XCTAssertEqual(ScreenSelectionLogic.normalizedSelection(all, screens: screens), all)
   }
 
+  func testAllModeMarksEveryScreenAsSelected() {
+    let all = ScreenSelectionLogic.selectAllScreens()
+    for screen in screens {
+      XCTAssertTrue(
+        ScreenSelectionLogic.isScreenSelected(
+          screen.id,
+          stored: all,
+          screens: screens
+        )
+      )
+    }
+  }
+
+  func testAllToCustomAndBackToAllWhenEveryScreenIsSelected() {
+    let custom = ScreenSelectionLogic.togglingScreen(
+      "main",
+      stored: [ScreenSelectionLogic.allScreensID],
+      screens: screens
+    )
+    XCTAssertEqual(custom, ["external"])
+    XCTAssertFalse(
+      ScreenSelectionLogic.isScreenSelected("main", stored: custom, screens: screens)
+    )
+    XCTAssertTrue(
+      ScreenSelectionLogic.isScreenSelected("external", stored: custom, screens: screens)
+    )
+
+    let all = ScreenSelectionLogic.togglingScreen(
+      "main",
+      stored: custom,
+      screens: screens
+    )
+    XCTAssertEqual(all, [ScreenSelectionLogic.allScreensID])
+  }
+
   func testCannotDeselectLastScreen() {
     XCTAssertEqual(
       ScreenSelectionLogic.togglingScreen("main", stored: ["main"], screens: screens),
@@ -316,15 +351,4 @@ final class ScreenSelectionTests: XCTestCase {
     )
   }
 
-  func testDeselectingFromAllKeepsOtherScreensSelected() {
-    XCTAssertEqual(
-      ScreenSelectionLogic.togglingScreen(
-        "main", stored: [ScreenSelectionLogic.allScreensID], screens: screens),
-      ["external"]
-    )
-    XCTAssertEqual(
-      ScreenSelectionLogic.togglingScreen("external", stored: ["main"], screens: screens),
-      ["main", "external"]
-    )
-  }
 }

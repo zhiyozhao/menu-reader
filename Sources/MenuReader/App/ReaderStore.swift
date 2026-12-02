@@ -140,8 +140,11 @@ final class ReaderStore: ObservableObject {
   }
 
   func isScreenSelected(_ screenID: String) -> Bool {
-    ScreenSelectionLogic.targetScreenIDs(selectedScreenIDs, screens: availableScreens).contains(
-      screenID)
+    ScreenSelectionLogic.isScreenSelected(
+      screenID,
+      stored: selectedScreenIDs,
+      screens: availableScreens
+    )
   }
 
   func selectAllScreens() {

@@ -142,11 +142,22 @@ public enum ScreenSelectionLogic {
     } else {
       selection.insert(screenID)
     }
+    if selection == Set(screens.map(\.id)) {
+      return selectAllScreens()
+    }
     return selection
   }
 
   public static func isAllScreensSelected(_ selection: Set<String>) -> Bool {
     selection.contains(allScreensID)
+  }
+
+  public static func isScreenSelected(
+    _ screenID: String,
+    stored: Set<String>,
+    screens: [DisplayScreen]
+  ) -> Bool {
+    targetScreenIDs(stored, screens: screens).contains(screenID)
   }
 }
 

@@ -279,8 +279,11 @@ struct ScreenSelectionPicker: View {
           } label: {
             selectionLabel(
               screen.name,
-              selected: !ScreenSelectionLogic.isAllScreensSelected(store.selectedScreenIDs)
-                && store.selectedScreenIDs.contains(screen.id)
+              selected: ScreenSelectionLogic.isScreenSelected(
+                screen.id,
+                stored: store.selectedScreenIDs,
+                screens: store.availableScreens
+              )
             )
           }
         }

@@ -109,7 +109,7 @@ final class MenuStructureTests: XCTestCase {
     XCTAssertNotNil(library.items.first { $0.title == "Add…" })
   }
 
-  func testValueAndScreenSubmenusHaveExclusiveCheckmarks() {
+  func testValueAndScreenSubmenusReflectVisibleScreens() {
     let menu = MainMenuBuilder().buildMenu(snapshot: snapshot())
     let pageSizes = menu.items.first { $0.title.hasPrefix("Page Size") }!.submenu!
     XCTAssertEqual(pageSizes.items.count, 6)
@@ -140,8 +140,79 @@ final class MenuStructureTests: XCTestCase {
     let allMenu = MainMenuBuilder().buildMenu(snapshot: allSnapshot)
     let allScreens = allMenu.items.first { $0.title == "Screens" }!.submenu!
     XCTAssertEqual(allScreens.items.first { $0.title == "All Displays" }?.state, .on)
-    XCTAssertEqual(allScreens.items.first { $0.title == "主显示器" }?.state, .off)
-    XCTAssertEqual(allScreens.items.first { $0.title == "外接显示器" }?.state, .off)
+    XCTAssertEqual(allScreens.items.first { $0.title == "主显示器" }?.state, .on)
+    XCTAssertEqual(allScreens.items.first { $0.title == "外接显示器" }?.state, .on)
+  }
+
+  func testScreenSelectionTransitionsKeepMenuChecksAndSettingsEvaluatorInSync() throws {
+    let base = snapshot()
+    let all = MainMenuSnapshot(
+      state: base.state,
+      books: base.books,
+      currentBookIndex: base.currentBookIndex,
+      currentBookReadError: base.currentBookReadError,
+      pageSize: base.pageSize,
+      pageInterval: base.pageInterval,
+      screens: base.screens,
+      selectedScreenIDs: ScreenSelectionLogic.selectAllScreens(),
+      launchAtLogin: base.launchAtLogin,
+      shortcuts: base.shortcuts
+    )
+    let allMenu = MainMenuBuilder().buildMenu(snapshot: all).items.first {
+      $0.title == "Screens"
+    }!.submenu!
+    XCTAssertEqual(allMenu.items.first { $0.title == "All Displays" }?.state, .on)
+    XCTAssertEqual(allMenu.items.first { $0.title == "主显示器" }?.state, .on)
+    XCTAssertEqual(allMenu.items.first { $0.title == "外接显示器" }?.state, .on)
+
+    let customIDs = ScreenSelectionLogic.togglingScreen(
+      "main",
+      stored: all.selectedScreenIDs,
+      screens: all.screens
+    )
+    let custom = MainMenuSnapshot(
+      state: all.state,
+      books: all.books,
+      currentBookIndex: all.currentBookIndex,
+      currentBookReadError: all.currentBookReadError,
+      pageSize: all.pageSize,
+      pageInterval: all.pageInterval,
+      screens: all.screens,
+      selectedScreenIDs: customIDs,
+      launchAtLogin: all.launchAtLogin,
+      shortcuts: all.shortcuts
+    )
+    let customMenu = MainMenuBuilder().buildMenu(snapshot: custom).items.first {
+      $0.title == "Screens"
+    }!.submenu!
+    XCTAssertEqual(customMenu.items.first { $0.title == "All Displays" }?.state, .off)
+    XCTAssertEqual(customMenu.items.first { $0.title == "主显示器" }?.state, .off)
+    XCTAssertEqual(customMenu.items.first { $0.title == "外接显示器" }?.state, .on)
+
+    let refilledIDs = ScreenSelectionLogic.togglingScreen(
+      "main",
+      stored: customIDs,
+      screens: custom.screens
+    )
+    XCTAssertEqual(refilledIDs, [ScreenSelectionLogic.allScreensID])
+    let lastIDs = ScreenSelectionLogic.togglingScreen(
+      "external",
+      stored: customIDs,
+      screens: custom.screens
+    )
+    XCTAssertEqual(lastIDs, customIDs)
+
+    let settingsSource = try String(
+      contentsOf: URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .appendingPathComponent(
+          "Sources/MenuReader/Presentation/SettingsWindowController.swift"
+        ),
+      encoding: .utf8
+    )
+    XCTAssertTrue(settingsSource.contains("ScreenSelectionLogic.isScreenSelected"))
   }
 
   func testReadFailureIsVisibleInMenuAndKeepsHideCommandAvailable() {
