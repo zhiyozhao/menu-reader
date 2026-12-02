@@ -1,0 +1,101 @@
+import XCTest
+@testable import MenuReader
+
+final class LocalizationTests: XCTestCase {
+  func testCatalogContainsBothTranslationsForEveryLocalizedValue() throws {
+    let catalog = try loadCatalog()
+    XCTAssertEqual(catalog["sourceLanguage"] as? String, "en")
+    let strings = try XCTUnwrap(catalog["strings"] as? [String: Any])
+    XCTAssertEqual(Set(strings.keys), Set(L10n.all.map(\.identifier)))
+
+    for localizedText in L10n.all {
+      let entry = try XCTUnwrap(strings[localizedText.identifier] as? [String: Any])
+      let localizations = try XCTUnwrap(entry["localizations"] as? [String: Any])
+      for language in ["en", "zh-Hans"] {
+        let localization = try XCTUnwrap(localizations[language] as? [String: Any])
+        let unit = try XCTUnwrap(localization["stringUnit"] as? [String: Any])
+        XCTAssertEqual(unit["state"] as? String, "translated", localizedText.identifier)
+        XCTAssertFalse((unit["value"] as? String)?.isEmpty ?? true, localizedText.identifier)
+      }
+    }
+  }
+
+  func testActualEnglishAndSimplifiedChineseResourceBundles() throws {
+    let bundle = Bundle.module
+    let english = try languageBundle(named: "en", in: bundle)
+    let chinese = try languageBundle(named: "zh-Hans", in: bundle)
+
+    XCTAssertEqual(L10n.hide(bundle: english), "Hide")
+    XCTAssertEqual(L10n.hide(bundle: chinese), "隐藏")
+    XCTAssertEqual(L10n.pageSize(bundle: english), "Page Size")
+    XCTAssertEqual(L10n.pageSize(bundle: chinese), "每页字数")
+    XCTAssertEqual(L10n.pageInterval(bundle: english), "Page Interval")
+    XCTAssertEqual(L10n.pageInterval(bundle: chinese), "翻页间隔")
+    XCTAssertEqual(L10n.openAtLogin(bundle: english), "Open at Login")
+    XCTAssertEqual(L10n.openAtLogin(bundle: chinese), "开机启动")
+    XCTAssertEqual(L10n.readError(bundle: chinese), "读不到这本书，已移动或删除？")
+  }
+
+  func testLanguageVariantsAndUnsupportedLanguagesResolveCorrectly() {
+    let chinese = LocalizationResolver(
+      bundle: .module,
+      preferredLanguages: ["zh-CN"]
+    ).localizedBundle()
+    let fallback = LocalizationResolver(
+      bundle: .module,
+      preferredLanguages: ["ja-JP"]
+    ).localizedBundle()
+    XCTAssertEqual(L10n.hide(bundle: chinese), "隐藏")
+    XCTAssertEqual(L10n.hide(bundle: fallback), "Hide")
+  }
+
+  func testAppSourceDoesNotHardcodeChineseText() throws {
+    let source = repositoryRoot().appendingPathComponent("Sources/MenuReader")
+    guard
+      let enumerator = FileManager.default.enumerator(
+        at: source,
+        includingPropertiesForKeys: nil
+      )
+    else { return }
+    var offenders: [String] = []
+    for case let url as URL in enumerator where url.pathExtension == "swift" {
+      let content = try String(contentsOf: url, encoding: .utf8)
+      for line in content.split(separator: "\n")
+      where line.contains("\"") && containsChinese(line) {
+        offenders.append("\(url.lastPathComponent): \(line)")
+      }
+    }
+    XCTAssertTrue(offenders.isEmpty, offenders.joined(separator: "\n"))
+  }
+
+  private func languageBundle(named language: String, in bundle: Bundle) throws -> Bundle {
+    let url = try XCTUnwrap(
+      bundle.url(
+        forResource: "Localizable",
+        withExtension: "strings",
+        subdirectory: nil,
+        localization: language
+      ))
+    return try XCTUnwrap(Bundle(url: url.deletingLastPathComponent()))
+  }
+
+  private func containsChinese(_ line: some StringProtocol) -> Bool {
+    line.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+  }
+
+  private func loadCatalog() throws -> [String: Any] {
+    let url = repositoryRoot().appendingPathComponent(
+      "Sources/MenuReader/Resources/Localizable.xcstrings"
+    )
+    let data = try Data(contentsOf: url)
+    return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+  }
+
+  private func repositoryRoot() -> URL {
+    URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .standardizedFileURL
+  }
+}

@@ -1,0 +1,2 @@
+# CRLF is intentional fixture data, not a formatting error.
+Fixtures/Books/crlf.txt -text -diff

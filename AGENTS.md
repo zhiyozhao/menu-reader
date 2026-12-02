@@ -2,55 +2,60 @@
 
 ## 项目概述
 
-macOS 菜单栏小说阅读器，Swift/SwiftUI + AppKit，Swift Package Manager 构建。单 executable target，所有源码在 `MenuReader/` 目录。
+MenuReader 是 macOS 菜单栏 TXT 阅读器。正文以菜单栏高度显示在屏幕上方居中；刘海屏显示在安全区下沿。App 使用 SwiftUI + AppKit，发布包由 XcodeGen 生成原生 Xcode App target，SwiftPM 负责 Core 与测试。
 
-## 构建命令
+## 目录
+
+- `Sources/MenuReaderCore/`：Foundation/CoreGraphics 纯逻辑、数据模型、分页、存储和交互算法。
+- `Sources/MenuReader/App/`：应用生命周期和 `ReaderStore`。
+- `Sources/MenuReader/Presentation/`：AppKit/SwiftUI 菜单、正文窗口和设置窗口。
+- `Sources/MenuReader/Services/`：六个全局快捷键。
+- `Sources/MenuReader/Support/`：L10n 等 App 支撑代码。
+- `Sources/MenuReader/Resources/Localizable.xcstrings`：English / 简体中文，其他语言回退 English。
+- `Tests/MenuReaderCoreTests/`：Core 纯逻辑测试。
+- `Tests/MenuReaderTests/`：AppKit、兼容、激活和离屏测试。
+- `Fixtures/Books/`：由 `Scripts/generate-fixtures.py` 生成的合成书籍。
+- `Probes/SettingsActivationProbe/`：只在用户明确授权后手动运行的桌面激活验证，不属于 App。
+
+## 常用命令
 
 ```bash
-# 开发构建（类型检查）
-swift build
-
-# Release 构建（创建 .app bundle，仅 arm64）
-./build.sh
-
-# 启动应用
-nohup build/MenuReader.app/Contents/MacOS/MenuReader > /tmp/menureader.log 2>&1 &
-
-# 终止应用
-pkill -9 MenuReader
+make format       # 格式化并更新派生 fixture
+make check        # lint、资源检查、SwiftPM 测试、Universal unsigned Xcode build
+make test         # 全部非 GUI 测试
+make release      # 中性路径 Universal build、DEV X 签名、DMG
 ```
 
-**必须使用完整 Xcode**（非 CommandLineTools）— KeyboardShortcuts 库依赖 Swift Macros，CommandLineTools 编译会失败。
+`make check` 和 `make release` 需要完整 Xcode 与 XcodeGen 2.48+。所有新产物只写入 `.build/` 或 `Artifacts/`；不得删除或覆盖用户旧的 `build/`。
 
-## 关键文件
+离屏截图（不启动 App）：
 
-| 文件 | 职责 |
-|------|------|
-| `MenuReaderApp.swift` | 应用入口，NSStatusItem + NSMenu 菜单栏 UI |
-| `ReaderStore.swift` | 核心状态（@MainActor），播放/翻页/书库，所有 UI 联动的中枢 |
-| `CenterDisplayWindow.swift` | 居中浮窗（NSPanel），多显示器每屏独立窗口 |
-| `SettingsWindow.swift` | NSTabViewController + SwiftUI 混合设置界面 |
-| `Services.swift` | ReaderStorage / TextBookLoader / PageSlicer 分页算法 |
-| `HotKeyManager.swift` | 全局快捷键注册（sindresorhus/KeyboardShortcuts） |
-| `Models.swift` | Book, ReaderLibrary 数据模型（Codable） |
-| `Constants.swift` | UserDefaults key 和数值常量 |
+```bash
+MENUREADER_SCREENSHOT_DIR=/absolute/output/path swift test --filter ScreenshotTests
+```
 
-## 架构要点
+`Probes/SettingsActivationProbe/build.sh` 只负责编译；运行 probe 会在桌面打开窗口，必须先取得用户授权，不能加入自动测试或 CI。
 
-- **菜单栏用 NSStatusItem + NSMenu**，不是 SwiftUI MenuBarExtra（因宽度需固定控制）
-- **居中模式**: NSPanel (borderless, nonactivatingPanel, ignoresMouseEvents)，刘海屏自动偏移 safeAreaInsets.top
-- **分页 (PageSlicer)**: 基于 characterOffset 存储进度，pageSize 变更不丢失位置；支持中文标点断句、禁首标点
-- **编码**: UTF-8 优先，回退 GB18030
-- **持久化**: persistLibrary() 有 2 秒防抖（`persistDebounceDelay`），退出时 `flushPendingPersist()` 强制写入
+## 数据兼容硬约束
 
-## 开发陷阱
+- bundle id 保持 `com.zhiyozhao.menureader`。
+- 不修改 `reader.library`、`reader.launchAtLogin`、`reader.pageSize`、`reader.pageInterval`、`reader.selectedScreenIDs` 和六个 `KeyboardShortcuts_*` 的 key 或数据格式。
+- `reader.displayMode=right` 只读取为居中，不写迁移代码，不回写旧值。
+- 测试使用随机独立 defaults suite 和合成 fixture，禁止读取用户真实 domain。
+- `Book` / `ReaderLibrary` 的 Codable 字段和字符偏移语义必须保持兼容。
 
-- **必须用 .app bundle 启动**：裸二进制 `.build/debug/MenuReader` 不会加载 Info.plist，导致 LSUIElement 等配置失效（设置窗口弹不出来等）。debug 也用 `./build.sh` 后从 bundle 启动
-- `ReaderStore` 属性的 `didSet` 中有 `isInitialized` guard，init 期间不触发副作用 — 新增 @Published 属性必须遵守同样模式
-- 右侧模式 status item 宽度基于 pageSize 固定计算，改动 pageSize 逻辑需同步更新宽度
-- `selectedScreenIDs` 空集表示"全部屏幕"，非空才是选中子集 — 注意边界语义
-- 设置窗口是 NSTabViewController (tabStyle: .toolbar)，不是纯 SwiftUI
+## 交互约束
 
-## 测试数据
+- 菜单栏图标左键和右键打开同一完整菜单；不直接切换显隐。
+- 正文整行左键隐藏，右键打开主菜单，滚轮/触控板一次手势最多翻一页。
+- 手动翻页暂停自动翻页；页面不循环，自动翻页到末页停止；书籍仍循环。
+- 多屏默认主显示器，至少保留一块；「所有屏幕」显式持久化。
+- 设置窗口只有「设置」「书库」两部分，整个生命周期保持 `.accessory`；用户主动打开时集中激活，不永久 floating。
+- 不启动 GUI 做自动化测试。菜单和 SwiftUI 预览只能离屏渲染。
 
-测试小说文件在 `/Users/zhao/Tmp/` 目录下。无自动化测试。
+## 代码规范
+
+- Core 不 import AppKit，不读取全局 defaults，不创建窗口或注册快捷键。
+- App 代码使用英文语义标识，UI 文案必须经过 L10n；不得重新硬编码中文。
+- 使用 `swift format`，两空格缩进，100 列。提交前运行 `make check`。
+- 保留首末页、滚动防连翻、菜单禁用规则和数据兼容的变异测试。

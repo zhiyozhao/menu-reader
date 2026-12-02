@@ -1,81 +1,80 @@
 # MenuReader
 
-MenuReader 是一款 macOS 菜单栏 TXT 小说阅读器。正文以菜单栏高度的一行文字显示在屏幕菜单栏正中，菜单栏右侧只保留紧凑的书本图标。
+[简体中文](README.zh-CN.md)
 
-## 使用
+MenuReader is a small macOS menu-bar TXT reader. Your current page appears as a single line centered in the menu bar, while the book icon on the right opens every command.
 
-1. 左键或右键点击菜单栏图标，都会打开同一个完整菜单。
-2. 选择「添加书籍…」，可一次导入多本 TXT；相同路径会自动去重。
-3. 添加第一本书后自动显示第一页。书本图标为实心时表示阅读显示中，空心表示已隐藏或没有书籍。
-4. 在菜单中翻页、开始自动翻页、切换书籍，或调整每页字数和自动翻页间隔。
+## Read a book
 
-无书时不会显示占位浮窗；「添加书籍…」和「书库 → 管理书库…」仍可直接使用。
+1. Click the book icon and choose **Library → Add…**.
+2. Select one or more TXT files. Duplicate paths are ignored.
+3. The first book opens at page one. A filled book icon means the reader is visible; an outlined icon means it is hidden or empty.
 
-## 菜单栏正文
+English and Chinese text are supported. Files are read as UTF-8 with a GB18030 fallback.
 
-- 非刘海屏：正文贴在屏幕最顶部，位于菜单栏水平正中；刘海屏：正文紧贴刘海安全区下沿，避免被摄像头遮挡。
-- 文字高度、字体和颜色跟随系统菜单栏，没有卡片背景、圆角或阴影。
-- 正文行不抢焦点、不能拖动；左键点击这一行即可隐藏阅读，悬停不显示额外提示。
-- 在正文任意位置点击右键都会打开主菜单。
-- 正文行内向下滚动翻下一页，向上滚动翻上一页。触控板一次手势（包括惯性）最多翻一页，传统鼠标滚轮有 250ms 防连翻冷却。
+## Reading controls
 
-页面不循环：首页不能继续向前，末页不能继续向后。手动翻页会暂停自动翻页；自动翻页抵达末页时停止。上一本 / 下一本仍循环切换。
+- **Left-click the page line** to hide it. There is no hover banner.
+- **Right-click the page line** to open the main menu.
+- **Scroll down/up** to turn to the next/previous page. One trackpad gesture, including momentum, turns at most one page; a traditional mouse wheel has a 250 ms cooldown.
+- The reader does not take keyboard focus and cannot be dragged.
 
-## 全局快捷键
+Pages do not wrap. Previous is disabled on page one, and Next is disabled on the last page. Manual paging pauses automatic paging, which also stops when it reaches the last page. Books still wrap when you choose Previous or Next in the Library submenu.
 
-六项快捷键可在「设置」页重新录制，主菜单会同步显示当前组合键：
+## Compact menu
 
-| 功能 | 默认快捷键 |
+- Hide / Show and Auto-Page (checked while running).
+- Previous / Next page.
+- Library: books, Previous / Next book, Add…, and Manage….
+- Page Size and Page Interval; the selected value is checked in the submenu.
+- Screens (only with multiple displays), with Main Display as the default and All Displays as an explicit option.
+- Open at Login, Settings…, and Quit.
+
+## Global shortcuts
+
+Customize these in **Settings**. The menu displays your recorded combinations.
+
+| Command | Default |
 | --- | --- |
-| 隐藏 / 显示阅读 | `⌃⌥O` |
-| 暂停 / 开始自动翻页 | `⌃⌥P` |
-| 上一页 | `⌃⌥H` |
-| 下一页 | `⌃⌥L` |
-| 上一本书 | `⌃⌥K` |
-| 下一本书 | `⌃⌥J` |
+| Hide / Show | `⌃⌥O` |
+| Auto-Page | `⌃⌥P` |
+| Previous page | `⌃⌥H` |
+| Next page | `⌃⌥L` |
+| Previous book | `⌃⌥K` |
+| Next book | `⌃⌥J` |
 
-「设置…」使用 `⌘,`，「退出 MenuReader」使用 `⌘Q`。不再提供显示位置切换快捷键。
+Settings uses `⌘,`, and Quit uses `⌘Q`.
 
-## 设置与书库
+## Settings and library
 
-设置窗口只有「设置」和「书库」两页：
+The settings window has only **Settings** and **Library**:
 
-- **设置**：登录时打开、每页字数、自动翻页间隔、多屏选择和六项快捷键。
-- **书库**：查看当前页 / 总页数、切换书籍、添加或删除书籍。删除只移除书库记录，不删除原 TXT 文件；隐藏阅读时会禁止切换书籍并给出提示。
+- **Settings**: Open at Login, Page Size, Page Interval, screen selection, and all six shortcut recorders.
+- **Library**: current page/total pages, switching, adding, and deleting. Deleting removes only the library entry, never the TXT file.
 
-多屏时默认只显示主显示器，可选择其他屏幕或「所有屏幕」，选择会保存。断开已选屏幕后回退到主显示器，并始终至少保留一块屏幕。
+If a file cannot be read, the page line explains the problem and the current book shows a warning in the menu. Open **Library → Manage…** to remove a missing book.
 
-**升级提示：**旧版未手动选择屏幕时空集合代表「所有屏幕」；新版默认只显示主显示器。如果希望恢复旧的多屏显示，请在「显示屏幕」中显式选择「所有屏幕」。
+On displays without a notch, text is centered in the top menu-bar row. On notched displays, it sits immediately below the camera safe area so it is not obscured.
 
-书籍文件被移动、删除或无法读取时，菜单栏正文行会显示「读不到这本书，已移动或删除？」，主菜单中的当前书名会带警告标记；可通过「管理书库…」移除失效记录。
+## Install and build
 
-## 文本与进度
+Requires macOS 13 or later. The release uses a native XcodeGen app target and builds Universal binaries (arm64 + x86_64):
 
-- 支持 UTF-8，读取失败时回退 GB18030。
-- 每页 10 / 20 / 30 / 40 / 50 / 60 字，默认 20 字。
-- 自动翻页间隔 0.1–1.0 秒，默认 1.0 秒。
-- 保留智能断句、禁首标点和按字符偏移恢复进度；修改每页字数不丢进度。
-- 隐藏阅读会暂停自动翻页，重新显示后恢复隐藏前的播放状态。
-
-## 安装与构建
-
-系统要求：macOS 13.0 或更高版本。发布 App 使用 XcodeGen 生成原生 Xcode App target，构建 Universal（arm64 + x86_64）包：
-
-```bash
+```sh
 ./build.sh
 Scripts/release.sh
 ```
 
-产物分别位于 `.build/MenuReader.app` 和 `Artifacts/MenuReader-1.0.dmg`。本地 DMG 使用 DEV X 签名、未经 Apple 公证；首次打开如被拦截，请到「系统设置 → 隐私与安全性」点击「仍要打开」。
+Outputs are `.build/MenuReader.app` and `Artifacts/MenuReader-1.0.dmg`. The local DMG is signed with DEV X and is not notarized. If macOS blocks the first launch, choose **System Settings → Privacy & Security → Open Anyway**.
 
-运行单元测试：
+Run all non-GUI checks:
 
-```bash
-swift test
+```sh
+make check
 ```
 
-详细行为见 [`docs/FEATURES.md`](docs/FEATURES.md)。
+See [中文说明](README.zh-CN.md) and [`docs/FEATURES.md`](docs/FEATURES.md).
 
-## 许可证
+## License
 
 MIT License
