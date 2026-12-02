@@ -27,11 +27,12 @@ enum L10n {
   static let autoPage = LocalizedText(
     "menu.autoPage", key: "menu.autoPage", defaultValue: "Auto-Page")
   static let previous = LocalizedText(
-    "menu.previous", key: "menu.previous", defaultValue: "Previous")
-  static let next = LocalizedText("menu.next", key: "menu.next", defaultValue: "Next")
+    "menu.previous", key: "menu.previous", defaultValue: "Previous Page")
+  static let next = LocalizedText("menu.next", key: "menu.next", defaultValue: "Next Page")
   static let previousBook = LocalizedText(
-    "menu.previousBook", key: "menu.previousBook", defaultValue: "Previous")
-  static let nextBook = LocalizedText("menu.nextBook", key: "menu.nextBook", defaultValue: "Next")
+    "menu.previousBook", key: "menu.previousBook", defaultValue: "Previous Book")
+  static let nextBook = LocalizedText(
+    "menu.nextBook", key: "menu.nextBook", defaultValue: "Next Book")
   static let library = LocalizedText("menu.library", key: "menu.library", defaultValue: "Library")
   static let add = LocalizedText("menu.add", key: "menu.add", defaultValue: "Add…")
   static let manage = LocalizedText("menu.manage", key: "menu.manage", defaultValue: "Manage…")
@@ -72,11 +73,6 @@ enum L10n {
     key: "settings.globalShortcuts",
     defaultValue: "Global Shortcuts"
   )
-  static let shortcutHelp = LocalizedText(
-    "settings.shortcutHelp",
-    key: "settings.shortcutHelp",
-    defaultValue: "These shortcuts work in other apps and appear in the menu."
-  )
   static let hideShowReading = LocalizedText(
     "settings.hideShowReading",
     key: "settings.hideShowReading",
@@ -88,23 +84,12 @@ enum L10n {
   static let emptyLibrary = LocalizedText(
     "library.empty",
     key: "library.empty",
-    defaultValue: "Your library is empty. Add a TXT novel to begin."
+    defaultValue: "No books yet. Choose Add… to import a TXT file."
   )
   static let hiddenBookSwitchHint = LocalizedText(
     "library.hiddenBookSwitchHint",
     key: "library.hiddenBookSwitchHint",
     defaultValue: "Show the reader before switching books."
-  )
-  static let libraryHelp = LocalizedText(
-    "library.help",
-    key: "library.help",
-    defaultValue:
-      "Select a book to switch. Deleting removes only its library entry, not the TXT file. Reading progress is saved automatically."
-  )
-  static let supportedFormats = LocalizedText(
-    "library.supportedFormats",
-    key: "library.supportedFormats",
-    defaultValue: "Multiple selection · UTF-8 / GB18030"
   )
   static let removeBookHelp = LocalizedText(
     "library.removeBookHelp",
@@ -130,8 +115,8 @@ enum L10n {
     hide, show, autoPage, previous, next, previousBook, nextBook, library, add, manage, pageSize,
     pageInterval, screens, allScreens, mainDisplay, openAtLogin, settings, quit,
     noBooks, noBooksStatus, settingsTab, libraryTab, startup, readingAndDisplay,
-    globalShortcuts, shortcutHelp, hideShowReading, allBooks, emptyLibrary,
-    hiddenBookSwitchHint, libraryHelp, supportedFormats, removeBookHelp, readError,
+    globalShortcuts, hideShowReading, allBooks, emptyLibrary,
+    hiddenBookSwitchHint, removeBookHelp, readError,
     pageProgress, pageSizeValue, intervalValue, screenCountValue,
   ]
 

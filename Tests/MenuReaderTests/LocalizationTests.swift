@@ -6,6 +6,10 @@ final class LocalizationTests: XCTestCase {
     let catalog = try loadCatalog()
     XCTAssertEqual(catalog["sourceLanguage"] as? String, "en")
     let strings = try XCTUnwrap(catalog["strings"] as? [String: Any])
+    XCTAssertEqual(L10n.all.count, Set(L10n.all.map(\.identifier)).count)
+    for removed in ["settings.shortcutHelp", "library.help", "library.supportedFormats"] {
+      XCTAssertNil(strings[removed])
+    }
     XCTAssertEqual(Set(strings.keys), Set(L10n.all.map(\.identifier)))
 
     for localizedText in L10n.all {
@@ -33,7 +37,22 @@ final class LocalizationTests: XCTestCase {
     XCTAssertEqual(L10n.pageInterval(bundle: chinese), "翻页间隔")
     XCTAssertEqual(L10n.openAtLogin(bundle: english), "Open at Login")
     XCTAssertEqual(L10n.openAtLogin(bundle: chinese), "开机启动")
+    XCTAssertEqual(L10n.previousBook(bundle: chinese), "上一本")
+    XCTAssertEqual(L10n.nextBook(bundle: chinese), "下一本")
+    XCTAssertEqual(
+      L10n.emptyLibrary(bundle: english), "No books yet. Choose Add… to import a TXT file.")
+    XCTAssertEqual(L10n.emptyLibrary(bundle: chinese), "还没有书，点「添加…」导入 TXT")
     XCTAssertEqual(L10n.readError(bundle: chinese), "读不到这本书，已移动或删除？")
+  }
+
+  func testEnglishCommandsDistinguishPagesAndBooks() throws {
+    let english = try languageBundle(named: "en", in: .module)
+    XCTAssertEqual(L10n.previous(bundle: english), "Previous Page")
+    XCTAssertEqual(L10n.next(bundle: english), "Next Page")
+    XCTAssertEqual(L10n.previousBook(bundle: english), "Previous Book")
+    XCTAssertEqual(L10n.nextBook(bundle: english), "Next Book")
+    XCTAssertNotEqual(L10n.previous(bundle: english), L10n.previousBook(bundle: english))
+    XCTAssertNotEqual(L10n.next(bundle: english), L10n.nextBook(bundle: english))
   }
 
   func testLanguageVariantsAndUnsupportedLanguagesResolveCorrectly() {

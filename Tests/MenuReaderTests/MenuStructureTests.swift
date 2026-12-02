@@ -46,7 +46,7 @@ final class MenuStructureTests: XCTestCase {
     XCTAssertEqual(
       titles,
       [
-        "Hide", "Auto-Page", "Previous", "Next",
+        "Hide", "Auto-Page", "Previous Page", "Next Page",
         "Library", "Page Size", "Page Interval",
         "Screens", "Open at Login", "Settings…", "Quit",
       ])
@@ -89,8 +89,8 @@ final class MenuStructureTests: XCTestCase {
     XCTAssertTrue(library.items.first { $0.title == "Add…" }!.isEnabled)
     XCTAssertTrue(library.items.first { $0.title == "Manage…" }!.isEnabled)
     XCTAssertTrue(library.items.filter { $0.title.hasSuffix(".txt") }.allSatisfy { !$0.isEnabled })
-    XCTAssertFalse(library.items.first { $0.title == "Previous" }!.isEnabled)
-    XCTAssertFalse(library.items.first { $0.title == "Next" }!.isEnabled)
+    XCTAssertFalse(library.items.first { $0.title == "Previous Book" }!.isEnabled)
+    XCTAssertFalse(library.items.first { $0.title == "Next Book" }!.isEnabled)
   }
 
   func testBookSubmenuIncludesDirectSelectionWrapCommandsAndManagement() {
@@ -101,10 +101,10 @@ final class MenuStructureTests: XCTestCase {
     XCTAssertEqual(library.items[0].state, .on)
     XCTAssertEqual(library.items[1].state, .off)
     XCTAssertEqual(library.items[2].state, .off)
-    XCTAssertEqual(library.items.first { $0.title == "Previous" }?.keyEquivalent, "k")
-    XCTAssertEqual(library.items.first { $0.title == "Next" }?.keyEquivalent, "j")
-    XCTAssertTrue(library.items.first { $0.title == "Previous" }!.isEnabled)
-    XCTAssertTrue(library.items.first { $0.title == "Next" }!.isEnabled)
+    XCTAssertEqual(library.items.first { $0.title == "Previous Book" }?.keyEquivalent, "k")
+    XCTAssertEqual(library.items.first { $0.title == "Next Book" }?.keyEquivalent, "j")
+    XCTAssertTrue(library.items.first { $0.title == "Previous Book" }!.isEnabled)
+    XCTAssertTrue(library.items.first { $0.title == "Next Book" }!.isEnabled)
     XCTAssertNotNil(library.items.first { $0.title == "Manage…" })
     XCTAssertNotNil(library.items.first { $0.title == "Add…" })
   }
@@ -218,8 +218,8 @@ final class MenuStructureTests: XCTestCase {
     let library = empty.items.first { $0.title == "Library" }!.submenu!
     XCTAssertEqual(library.items[0].title, "No Books")
     XCTAssertFalse(library.items[0].isEnabled)
-    XCTAssertFalse(library.items.first { $0.title == "Previous" }!.isEnabled)
-    XCTAssertFalse(library.items.first { $0.title == "Next" }!.isEnabled)
+    XCTAssertFalse(library.items.first { $0.title == "Previous Book" }!.isEnabled)
+    XCTAssertFalse(library.items.first { $0.title == "Next Book" }!.isEnabled)
     XCTAssertTrue(library.items.first { $0.title == "Manage…" }!.isEnabled)
     XCTAssertTrue(library.items.first { $0.title == "Add…" }!.isEnabled)
   }

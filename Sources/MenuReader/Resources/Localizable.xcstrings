@@ -54,7 +54,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Previous"
+            "value": "Previous Page"
           }
         },
         "zh-Hans": {
@@ -70,7 +70,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Next"
+            "value": "Next Page"
           }
         },
         "zh-Hans": {
@@ -369,22 +369,6 @@
         }
       }
     },
-    "settings.shortcutHelp": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "These shortcuts work in other apps and appear in the menu."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "这些快捷键可在其他应用中直接使用；菜单会同步显示。"
-          }
-        }
-      }
-    },
     "settings.hideShowReading": {
       "localizations": {
         "en": {
@@ -422,13 +406,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your library is empty. Add a TXT novel to begin."
+            "value": "No books yet. Choose Add… to import a TXT file."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "书库为空，添加一本 TXT 小说开始阅读"
+            "value": "还没有书，点「添加…」导入 TXT"
           }
         }
       }
@@ -445,38 +429,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "先显示阅读，再切换书籍"
-          }
-        }
-      }
-    },
-    "library.help": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select a book to switch. Deleting removes only its library entry, not the TXT file. Reading progress is saved automatically."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "点击书名切换；删除只移除书库记录，不删除原 TXT 文件。阅读进度继续自动保存。"
-          }
-        }
-      }
-    },
-    "library.supportedFormats": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Multiple selection · UTF-8 / GB18030"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "支持多选 · UTF-8 / GB18030"
           }
         }
       }
@@ -582,7 +534,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Previous"
+            "value": "Previous Book"
           }
         },
         "zh-Hans": {
@@ -598,7 +550,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Next"
+            "value": "Next Book"
           }
         },
         "zh-Hans": {

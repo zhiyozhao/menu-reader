@@ -1,10 +1,8 @@
 "library.allBooks" = "全部书籍";
-"library.empty" = "书库为空，添加一本 TXT 小说开始阅读";
-"library.help" = "点击书名切换；删除只移除书库记录，不删除原 TXT 文件。阅读进度继续自动保存。";
+"library.empty" = "还没有书，点「添加…」导入 TXT";
 "library.hiddenBookSwitchHint" = "先显示阅读，再切换书籍";
 "library.pageProgress" = "第 %lld / %lld 页";
 "library.removeBookHelp" = "只从书库移除，不删除原文件";
-"library.supportedFormats" = "支持多选 · UTF-8 / GB18030";
 "menu.add" = "添加…";
 "menu.allScreens" = "所有屏幕";
 "menu.autoPage" = "自动翻页";
@@ -29,7 +27,6 @@
 "settings.hideShowReading" = "隐藏 / 显示";
 "settings.library" = "书库";
 "settings.readingAndDisplay" = "阅读与显示";
-"settings.shortcutHelp" = "这些快捷键可在其他应用中直接使用；菜单会同步显示。";
 "settings.startup" = "启动";
 "settings.tab" = "设置";
 "status.noBooks" = "MenuReader，尚未添加书籍";

@@ -58,6 +58,11 @@ final class ScreenshotTests: XCTestCase {
         size: CGSize(width: 640, height: 500),
         to: output.appendingPathComponent("06-library-zh@2x.png")
       )
+      try render(
+        LibrarySettingsView(store: makeEmptyScreenshotStore()),
+        size: CGSize(width: 640, height: 500),
+        to: output.appendingPathComponent("10-empty-library-zh@2x.png")
+      )
 
       let text = "雨还在下，陈守一站在旧站台的雨棚下。"
       try render(
@@ -104,6 +109,18 @@ final class ScreenshotTests: XCTestCase {
       windowController: nil,
       textLoader: { _ in text },
       libraryLoader: { _ in ReaderLibrary(books: books, currentBookIndex: 0) }
+    )
+  }
+
+  private func makeEmptyScreenshotStore() -> ReaderStore {
+    let suite = "MenuReaderTests.EmptyScreenshots.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suite)!
+    return ReaderStore(
+      defaults: defaults,
+      screenProvider: { MainMenuSnapshot.screenshotSample.screens },
+      windowController: nil,
+      textLoader: { _ in "" },
+      libraryLoader: { _ in ReaderLibrary(books: [], currentBookIndex: 0) }
     )
   }
 

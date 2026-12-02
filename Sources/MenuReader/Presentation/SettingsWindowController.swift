@@ -138,8 +138,6 @@ struct GeneralSettingsView: View {
         KeyboardShortcuts.Recorder(L10n.nextBook(), name: .nextBook)
       } header: {
         Text(L10n.globalShortcuts())
-      } footer: {
-        Text(L10n.shortcutHelp())
       }
     }
     .formStyle(.grouped)
@@ -214,20 +212,11 @@ struct LibrarySettingsView: View {
               .foregroundStyle(.secondary)
           }
         }
-
-        Section {
-          Text(L10n.libraryHelp())
-            .font(.callout)
-            .foregroundStyle(.secondary)
-        }
       }
       .formStyle(.grouped)
       .padding()
 
       HStack {
-        Text(L10n.supportedFormats())
-          .font(.caption)
-          .foregroundStyle(.secondary)
         Spacer()
         Button(L10n.add()) { store.addBooks() }
       }
