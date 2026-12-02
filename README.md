@@ -10,7 +10,7 @@ MenuReader is a small macOS menu-bar TXT reader. Your current page appears as a 
 2. Select one or more TXT files. Duplicate paths are ignored.
 3. The first book opens at page one. A filled book icon means the reader is visible; an outlined icon means it is hidden or empty.
 
-English and Chinese text are supported. Files are read as UTF-8 with a GB18030 fallback.
+English and Chinese text are supported. Files are read as UTF-8 with a GB18030 fallback. The UI follows the system language; Traditional Chinese locales such as `zh-TW` and `zh-HK` also fall back to Simplified Chinese, while an explicit `zh-Hant` preference falls back to English.
 
 ## Reading controls
 

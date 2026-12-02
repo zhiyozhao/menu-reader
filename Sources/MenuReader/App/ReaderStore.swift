@@ -1,11 +1,17 @@
 import AppKit
 import Foundation
 import MenuReaderCore
+import os
 import ServiceManagement
 import UniformTypeIdentifiers
 
 @MainActor
 final class ReaderStore: ObservableObject {
+  private static let logger = Logger(
+    subsystem: "com.zhiyozhao.menureader",
+    category: "LaunchAtLogin"
+  )
+
   @Published private(set) var currentText = ""
   @Published private(set) var currentBookReadError: String?
   @Published private(set) var isPlaying = false
@@ -344,7 +350,9 @@ final class ReaderStore: ObservableObject {
       launchAtLogin = enabled
       defaults.set(enabled, forKey: UserDefaultsKey.launchAtLogin)
     } catch {
-      print("Failed to \(enabled ? "enable" : "disable") launch at login: \(error)")
+      Self.logger.error(
+        "Failed to \(enabled ? "enable" : "disable") launch at login: \(error.localizedDescription, privacy: .public)"
+      )
     }
   }
 

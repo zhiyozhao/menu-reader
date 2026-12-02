@@ -55,7 +55,7 @@ final class LocalizationTests: XCTestCase {
     XCTAssertNotEqual(L10n.next(bundle: english), L10n.nextBook(bundle: english))
   }
 
-  func testLanguageVariantsAndUnsupportedLanguagesResolveCorrectly() {
+  func testLanguageVariantsAndUnsupportedLanguagesResolveCorrectly() throws {
     let chinese = LocalizationResolver(
       bundle: .module,
       preferredLanguages: ["zh-CN"]
@@ -64,6 +64,8 @@ final class LocalizationTests: XCTestCase {
       bundle: .module,
       preferredLanguages: ["ja-JP"]
     ).localizedBundle()
+    let expectedEnglishPath = try XCTUnwrap(Bundle.module.path(forResource: "en", ofType: "lproj"))
+    XCTAssertEqual(fallback.bundlePath, expectedEnglishPath)
     XCTAssertEqual(L10n.hide(bundle: chinese), "隐藏")
     XCTAssertEqual(L10n.hide(bundle: fallback), "Hide")
   }

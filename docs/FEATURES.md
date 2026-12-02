@@ -9,7 +9,7 @@
 3. **设置窗口**：只有「设置」「书库」两部分。
 4. **六个全局快捷键**：常用命令的快捷别名，菜单同步显示当前组合键。
 
-UI 使用 String Catalog（`Localizable.xcstrings`）提供 English 和简体中文，跟随系统语言，其他语言回退 English。TXT 正文读取不受 UI 语言影响。
+UI 使用 String Catalog（`Localizable.xcstrings`）提供 English 和简体中文，跟随系统语言，其他语言回退 English。`zh-TW`、`zh-HK` 等繁体中文地区也会回退到简体中文，只有明确指定 `zh-Hant` 时才回退 English。TXT 正文读取不受 UI 语言影响。
 
 ## 精简主菜单
 

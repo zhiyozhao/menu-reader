@@ -1,7 +1,12 @@
 import Foundation
+import os
 
 public enum ReaderStorage {
   private static let libraryKey = UserDefaultsKey.library
+  private static let logger = Logger(
+    subsystem: "com.zhiyozhao.menureader",
+    category: "Storage"
+  )
 
   public static func loadLibrary(defaults: UserDefaults = .standard) -> ReaderLibrary {
     guard
@@ -29,7 +34,7 @@ public enum ReaderStorage {
       let data = try JSONEncoder().encode(library)
       defaults.set(data, forKey: libraryKey)
     } catch {
-      print("[MenuReader] Failed to save library: \(error.localizedDescription)")
+      logger.error("Failed to save library: \(error.localizedDescription, privacy: .public)")
     }
   }
 }
