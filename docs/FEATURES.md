@@ -1,6 +1,6 @@
 # MenuReader 功能文档
 
-[English README](../README.md) · [中文 README](../README.zh-CN.md)
+[English README](../README.en.md) · [中文 README](../README.md)
 
 ## 产品结构
 

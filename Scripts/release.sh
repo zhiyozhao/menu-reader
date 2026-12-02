@@ -25,6 +25,9 @@ BINARY="$APP/Contents/MacOS/MenuReader"
 Scripts/verify-release-strings.sh "$BINARY"
 codesign --verify --deep --strict "$APP"
 codesign -dvv "$APP" 2>&1 | grep -q 'Authority=DEV X'
+cmp LICENSE "$APP/Contents/Resources/LICENSE.txt"
+cmp Sources/MenuReader/Resources/KeyboardShortcuts-LICENSE.txt \
+    "$APP/Contents/Resources/KeyboardShortcuts-LICENSE.txt"
 
 ARCHS=$(lipo -archs "$BINARY")
 case " $ARCHS " in

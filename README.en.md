@@ -21,7 +21,7 @@ Open Anyway in System Settings → Privacy & Security.
 
 ## Start reading
 
-Choose **Library → Add…** from the book icon and select a TXT file. English and Chinese novels are both welcome. Automatic paging stops at the last page; manual paging pauses it.
+Choose **Library → Add…** from the book icon and select a TXT file. English and Chinese novels are both welcome. Automatic paging stops at the last page; manual paging pauses it. Deleting a book never deletes its file.
 
 ## Shortcuts
 
@@ -38,6 +38,6 @@ Record your own combinations in Settings.
 
 ## Multiple displays
 
-Use **Screens** to choose where the page appears, or select **All Displays**. Deleting a book never deletes its file.
+Use **Screens** to choose where the page appears, or select **All Displays**.
 
-[Development](docs/DEVELOPMENT.md) · MIT © zhiyozhao. Demo images are drawn with code using invented content.
+[Development](docs/DEVELOPMENT.md) · [Third-party licenses](docs/THIRD_PARTY.md) · MIT © zhiyozhao. Demo images are drawn with code using invented content.

@@ -35,6 +35,9 @@ xcodebuild -project "$PROJECT" -scheme MenuReader -configuration Release \
 cmp Package.resolved "$RESOLVED"
 rm -rf "$APP"
 ditto "$DERIVED_DATA/Build/Products/Release/MenuReader.app" "$APP"
+cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
+cp Sources/MenuReader/Resources/KeyboardShortcuts-LICENSE.txt \
+    "$APP/Contents/Resources/KeyboardShortcuts-LICENSE.txt"
 
 if ! security find-certificate -c "DEV X" >/dev/null 2>&1; then
     echo "error: DEV X signing certificate not found" >&2

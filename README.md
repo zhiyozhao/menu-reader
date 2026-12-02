@@ -21,7 +21,7 @@ brew install --cask zhiyozhao/tap/menureader
 ## 开始读
 
 从菜单栏图标进入「书库 → 添加…」，选中 TXT 就能开始。中文和英文小说都可以。
-自动翻页到末页会停下；手动翻页时，自动翻页会暂停。
+自动翻页到末页会停下；手动翻页时，自动翻页会暂停。删除书籍不会删除文件。
 
 ## 快捷键
 
@@ -38,6 +38,6 @@ brew install --cask zhiyozhao/tap/menureader
 
 ## 多屏
 
-在「屏幕」里勾选要显示正文的屏幕，「所有屏幕」就是全部。删除书籍不会删除文件。
+在「屏幕」里勾选要显示正文的屏幕，「所有屏幕」就是全部。
 
-[开发](docs/DEVELOPMENT.md) · MIT © zhiyozhao。演示图由代码绘制，文字均为虚构示例。
+[开发](docs/DEVELOPMENT.md) · [第三方许可](docs/THIRD_PARTY.md) · MIT © zhiyozhao。演示图由代码绘制，文字均为虚构示例。
