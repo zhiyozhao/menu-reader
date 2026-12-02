@@ -1,10 +1,30 @@
-# MenuReader
+<p align="center"><img src="docs/assets/icon.png" width="96" height="96" alt="MenuReader icon"></p>
+<h1 align="center">MenuReader</h1>
+<p align="center">A quiet place to read in the macOS menu bar.</p>
+<p align="center">English · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><img src="docs/assets/menu-bar-center@2x.png" width="720" alt="A page of synthetic text centered in the macOS menu bar"></p>
 
-[简体中文](README.zh-CN.md)
+MenuReader shows one page at a time in the menu bar. Read a TXT novel without opening another window; use the book icon when you need a command.
 
-MenuReader is a small macOS menu-bar TXT reader. Your current page appears as a single line centered in the menu bar, while the book icon on the right opens every command.
+## Install
 
-## Read a book
+MenuReader requires macOS 13 or later and supports Apple silicon and Intel Macs.
+
+### Homebrew
+
+```sh
+brew install --cask zhiyozhao/tap/menureader
+```
+
+Open MenuReader from Applications. Its book icon appears in the menu bar.
+
+### Download the DMG
+
+1. Download [MenuReader-1.0.dmg](https://github.com/zhiyozhao/menu-reader/releases/download/v1.0/MenuReader-1.0.dmg).
+2. Open the DMG and drag MenuReader into Applications.
+3. Open it from Applications. This build is signed with DEV X and is not notarized. If macOS blocks the first launch, try opening it once, then choose **System Settings → Privacy & Security → Open Anyway**. You can also Control-click the app and choose **Open**.
+
+## Start reading
 
 1. Click the book icon and choose **Library → Add…**.
 2. Select one or more TXT files. Duplicate paths are ignored.
@@ -12,27 +32,16 @@ MenuReader is a small macOS menu-bar TXT reader. Your current page appears as a 
 
 English and Chinese text are supported. Files are read as UTF-8 with a GB18030 fallback. The UI follows the system language; Traditional Chinese locales such as `zh-TW` and `zh-HK` also fall back to Simplified Chinese, while an explicit `zh-Hant` preference falls back to English.
 
-## Reading controls
+## Everyday controls
 
-- **Left-click the page line** to hide it. There is no hover banner.
-- **Right-click the page line** to open the main menu.
-- **Scroll down/up** to turn to the next/previous page. One trackpad gesture, including momentum, turns at most one page; a traditional mouse wheel has a 250 ms cooldown.
-- The reader does not take keyboard focus and cannot be dragged.
+- **Left-click the page line** to hide it.
+- **Right-click the page line** for the menu.
+- **Scroll down/up** for the next/previous page. One trackpad gesture, including momentum, turns at most one page; a traditional mouse wheel has a 250 ms cooldown.
+- Pages do not wrap. Manual paging pauses automatic paging, and automatic paging stops at the last page. Previous and next books still wrap.
 
-Pages do not wrap. Previous is disabled on page one, and Next is disabled on the last page. Manual paging pauses automatic paging, which also stops when it reaches the last page. Books still wrap when you choose Previous or Next in the Library submenu.
-
-## Compact menu
-
-- Hide / Show and Auto-Page (checked while running).
-- Previous / Next page.
-- Library: books, Previous / Next book, Add…, and Manage….
-- Page Size and Page Interval; the selected value is checked in the submenu.
-- Screens (only with multiple displays), with Main Display as the default and All Displays as an explicit option.
-- Open at Login, Settings…, and Quit.
+The menu includes hide/show, automatic paging, library, page size, page interval, screen selection, Open at Login, Settings, and Quit. On multiple displays, the menu and settings show a checkmark for every screen where the page is visible. Selecting every screen returns to All Displays.
 
 ## Global shortcuts
-
-Customize these in **Settings**. The menu displays your recorded combinations.
 
 | Command | Default |
 | --- | --- |
@@ -43,38 +52,19 @@ Customize these in **Settings**. The menu displays your recorded combinations.
 | Previous book | `⌃⌥K` |
 | Next book | `⌃⌥J` |
 
-Settings uses `⌘,`, and Quit uses `⌘Q`.
+Change them in **Settings**. Settings uses `⌘,`, and Quit uses `⌘Q`.
 
-## Settings and library
+## Library and settings
 
-The settings window has only **Settings** and **Library**:
+The settings window has **Settings** and **Library**:
 
-- **Settings**: Open at Login, Page Size, Page Interval, screen selection, and all six shortcut recorders.
+- **Settings**: Open at Login, Page Size, Page Interval, screens, and all six shortcut recorders.
 - **Library**: current page/total pages, switching, adding, and deleting. Deleting removes only the library entry, never the TXT file.
 
-If a file cannot be read, the page line explains the problem and the current book shows a warning in the menu. Open **Library → Manage…** to remove a missing book.
+If a file cannot be read, the page line explains the problem and the current book shows a warning. Open **Library → Manage…** to remove a missing book.
 
 On displays without a notch, text is centered in the top menu-bar row. On notched displays, it sits immediately below the camera safe area so it is not obscured.
 
-## Install and build
-
-Requires macOS 13 or later. The release uses a native XcodeGen app target and builds Universal binaries (arm64 + x86_64):
-
-```sh
-./build.sh
-Scripts/release.sh
-```
-
-Outputs are `.build/MenuReader.app` and `Artifacts/MenuReader-1.0.dmg`. The local DMG is signed with DEV X and is not notarized. If macOS blocks the first launch, choose **System Settings → Privacy & Security → Open Anyway**.
-
-Run all non-GUI checks:
-
-```sh
-make check
-```
-
-See [中文说明](README.zh-CN.md) and [`docs/FEATURES.md`](docs/FEATURES.md).
-
 ## License
 
-MIT License
+MIT License. Documentation icon and preview are code-rendered; the sample text is synthetic.

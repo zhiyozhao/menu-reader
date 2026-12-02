@@ -1,38 +1,49 @@
-# MenuReader
+<p align="center"><img src="docs/assets/icon.png" width="96" height="96" alt="MenuReader 图标"></p>
+<h1 align="center">MenuReader</h1>
+<p align="center">在菜单栏里，安静读几页。</p>
+<p align="center"><a href="README.md">English</a> · 简体中文</p>
+<p align="center"><img src="docs/assets/menu-bar-center@2x.png" width="720" alt="菜单栏正中显示一行虚构正文"></p>
 
-[English](README.md)
+MenuReader 把一页小说放在 macOS 菜单栏里。想看时就在那儿，不用多开一个窗口；需要操作时，点右侧的书本图标。
 
-MenuReader 是一款 macOS 菜单栏 TXT 阅读器。当前页以一行文字显示在菜单栏正中，右侧的书本图标提供全部功能。
+## 安装
+
+需要 macOS 13 或更高版本，支持 Apple 芯片和 Intel Mac。
+
+### Homebrew
+
+打开「终端」，运行：
+
+```sh
+brew install --cask zhiyozhao/tap/menureader
+```
+
+装好后，从「应用程序」打开 MenuReader，菜单栏会出现书本图标。
+
+### 下载 DMG
+
+1. 下载 [MenuReader-1.0.dmg](https://github.com/zhiyozhao/menu-reader/releases/download/v1.0/MenuReader-1.0.dmg)。
+2. 打开 DMG，把 MenuReader 拖进「应用程序」，再从那里打开。
+3. 这个版本使用 DEV X 签名，没有经过 Apple 公证。第一次打开如果被拦住，先尝试打开一次，再去「系统设置 → 隐私与安全性」，点「仍要打开」。也可以按住 Control 点应用，选「打开」。
 
 ## 开始阅读
 
-1. 点击书本图标，选择「书库 → 添加…」。
+1. 点书本图标，选择「书库 → 添加…」。
 2. 选择一本或多本 TXT，相同路径会自动去重。
 3. 第一本书自动打开第 1 页。实心书表示正在显示，空心书表示已隐藏或没有书籍。
 
 中文和英文正文都支持。文件先按 UTF-8 读取，失败时回退 GB18030。界面跟随系统语言；`zh-TW`、`zh-HK` 等繁体中文地区也会回退到简体中文，只有明确指定 `zh-Hant` 时才回退到 English。
 
-## 阅读操作
+## 日常操作
 
-- **左键点正文行**：隐藏阅读，没有悬停说明。
-- **右键点正文行**：打开完整主菜单。
+- **左键点正文行**：隐藏阅读。
+- **右键点正文行**：打开菜单。
 - **向下 / 向上滚动**：下一页 / 上一页。触控板一次手势（包括惯性）最多翻一页，传统鼠标滚轮有 250ms 防连翻冷却。
-- 正文不抢键盘焦点，也不能拖动。
+- 页面不循环。手动翻页会暂停自动翻页，自动翻页到末页也会停止；上一本 / 下一本仍循环切换。
 
-页面不循环：首页不能向前，末页不能向后。手动翻页会暂停自动翻页，自动翻页到末页也会停止。上一本 / 下一本仍循环切换。
-
-## 精简菜单
-
-- 隐藏 / 显示；自动翻页运行时带勾选。
-- 上一页 / 下一页。
-- 书库：书目、上一本 / 下一本、添加…、管理…。
-- 每页字数、翻页间隔；当前值只在子菜单里勾选。
-- 屏幕（仅多屏）：默认主显示器，也可显式选择所有屏幕。
-- 开机启动、设置…、退出。
+菜单里有显隐、自动翻页、书库、每页字数、翻页间隔、屏幕、开机启动、设置和退出。多屏时，菜单和设置里的勾表示正文实际显示在哪块屏上；把每块屏都选中，会自动回到「所有屏幕」。
 
 ## 全局快捷键
-
-可在「设置」中重新录制，菜单会显示当前组合键：
 
 | 功能 | 默认快捷键 |
 | --- | --- |
@@ -43,7 +54,7 @@ MenuReader 是一款 macOS 菜单栏 TXT 阅读器。当前页以一行文字显
 | 上一本 | `⌃⌥K` |
 | 下一本 | `⌃⌥J` |
 
-「设置…」使用 `⌘,`，「退出」使用 `⌘Q`。
+可以在「设置」中重新录制。「设置…」使用 `⌘,`，「退出」使用 `⌘Q`。
 
 ## 设置与书库
 
@@ -56,25 +67,6 @@ MenuReader 是一款 macOS 菜单栏 TXT 阅读器。当前页以一行文字显
 
 非刘海屏的正文位于顶部菜单栏正中；刘海屏的正文位于摄像头安全区下沿，避免被遮挡。
 
-## 安装与构建
+## 许可
 
-需要 macOS 13 或更高版本。发布使用 XcodeGen 原生 App target，构建 Universal（arm64 + x86_64）：
-
-```bash
-./build.sh
-Scripts/release.sh
-```
-
-产物位于 `.build/MenuReader.app` 和 `Artifacts/MenuReader-1.0.dmg`。本地 DMG 使用 DEV X 签名、未经 Apple 公证；首次打开如被拦截，请到「系统设置 → 隐私与安全性」点击「仍要打开」。
-
-运行全部非 GUI 检查：
-
-```bash
-make check
-```
-
-查看 [English README](README.md) 和 [`docs/FEATURES.md`](docs/FEATURES.md)。
-
-## 许可证
-
-MIT License
+MIT License。文档图标和预览图由代码生成，示例文字为虚构内容。
